@@ -3,8 +3,73 @@
 @section('title', 'Dashboard')
 
 @section('content')
-    <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit">Logout</button>
-    </form>
+    <h1 class="text-2xl font-semibold tracking-tight text-gray-800 mb-6">Dashboard</h1>
+
+    <div class="grid grid-cols-3 gap-6 mb-8">
+        <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 relative overflow-hidden">
+            <div class="absolute -right-4 -top-4 h-20 w-20 bg-blue-100/50 rounded-full"></div>
+            <div class="flex items-start justify-between relative z-10">
+                <div class="flex-1">
+                    <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">Jumlah Siswa</div>
+                    <div class="mt-3 text-3xl font-semibold text-gray-900">30</div>
+                </div>
+                <div
+                    class="h-10 w-10 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center flex-shrink-0">
+                    <svg class="h-5 w-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 relative overflow-hidden">
+            <div class="absolute -right-4 -top-4 h-20 w-20 bg-emerald-100/50 rounded-full"></div>
+            <div class="flex items-start justify-between relative z-10">
+                <div class="flex-1">
+                    <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">Jumlah Aktivitas</div>
+                    <div class="mt-3 text-3xl font-semibold text-gray-900">12</div>
+                </div>
+                <div
+                    class="h-10 w-10 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center flex-shrink-0">
+                    <svg class="h-5 w-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 6h13"></path>
+                        <path d="M8 12h13"></path>
+                        <path d="M8 18h13"></path>
+                        <path d="M3 6h.01"></path>
+                        <path d="M3 12h.01"></path>
+                        <path d="M3 18h.01"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 relative overflow-hidden">
+            <div class="absolute -right-4 -top-4 h-20 w-20 bg-green-100/50 rounded-full"></div>
+            <div class="flex items-start justify-between relative z-10">
+                <div class="flex-1">
+                    <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">Greenhouse</div>
+                    <div class="mt-3 text-3xl font-semibold text-gray-900">5</div>
+                </div>
+                <div
+                    class="h-10 w-10 rounded-lg bg-green-50 border border-green-200 flex items-center justify-center flex-shrink-0">
+                    <svg class="h-5 w-5 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+                        <path d="M7 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+        <h2 class="text-base font-semibold text-gray-800 mb-4">Aktivitas Terbaru</h2>
+
+        <p class="text-sm text-gray-500">Belum ada aktivitas.</p>
+    </div>
 @endsection
