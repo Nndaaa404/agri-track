@@ -26,3 +26,4 @@
     <a href="{{ route('tanaman.index') }}">Kembali</a>
 </body>
 </html>
+<!-- mengubah nama commit -->
