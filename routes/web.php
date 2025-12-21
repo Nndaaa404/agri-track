@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GreenhouseController;
 use App\Http\Controllers\JenisAktivitasController;
+use App\Http\Controllers\TanamanController;
 
 
 Route::get('/', function () {
@@ -26,4 +27,5 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 Route::middleware('auth')->group(function () {
     Route::resource('greenhouse', GreenhouseController::class);
     Route::resource('jenis-aktivitas', JenisAktivitasController::class);
+    Route::resource('tanaman', TanamanController::class);
 });
