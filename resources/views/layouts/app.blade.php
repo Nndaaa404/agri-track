@@ -34,7 +34,9 @@
                     <span>Dashboard</span>
                 </a>
 
-                <a href="" class="group flex items-center gap-3 px-4 py-2 rounded-md transition">
+                <a href="{{ route('greenhouse.index') }}"
+                    class="group flex items-center gap-3 px-4 py-2 rounded-md transition
+                   {{ request()->routeIs('greenhouse.*') ? 'bg-emerald-700/70 text-white shadow-inner' : 'hover:bg-emerald-700/50 hover:text-white' }}">
                     <svg class="h-5 w-5 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="7" width="18" height="13" rx="2" />
