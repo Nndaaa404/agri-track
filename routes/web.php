@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GreenhouseController;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -19,3 +21,7 @@ Route::post('/register', [RegisterController::class, 'register']);
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard')
     ->middleware('auth');
+
+Route::middleware('auth')->group(function () {
+    Route::resource('greenhouse', GreenhouseController::class);
+});
