@@ -45,7 +45,9 @@
                     <span>Greenhouse</span>
                 </a>
 
-                <a href="" class="group flex items-center gap-3 px-4 py-2 rounded-md transition">
+                <a href="{{ route('jenis-aktivitas.index') }}"
+                    class="group flex items-center gap-3 px-4 py-2 rounded-md transition
+                   {{ request()->routeIs('jenis-aktivitas.*') ? 'bg-emerald-700/70 text-white shadow-inner' : 'hover:bg-emerald-700/50 hover:text-white' }}">
                     <svg class="h-5 w-5 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M8 6h13" />

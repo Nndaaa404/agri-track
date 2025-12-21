@@ -3,42 +3,19 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use App\Models\User;
-use App\Models\Greenhouse;
-use App\Models\JenisAktivitas;
-use App\Models\Tanaman;
+use App\Models\AktivitasPraktik;
 
-class AktivitasPraktik extends Model
+class JenisAktivitas extends Model
 {
-    protected $table = 'aktivitas_praktik';
+    protected $table = 'jenis_aktivitas';
 
     protected $fillable = [
-        'user_id',
-        'greenhouse_id',
-        'jenis_aktivitas_id',
-        'tanaman_id',
-        'tanggal',
-        'deskripsi',
-        'foto',
+        'nama_aktivitas',
+        'butuh_tanaman',
     ];
 
-    public function user()
+    public function aktivitasPraktik()
     {
-        return $this->belongsTo(User::class);
-    }
-
-    public function greenhouse()
-    {
-        return $this->belongsTo(Greenhouse::class);
-    }
-
-    public function jenisAktivitas()
-    {
-        return $this->belongsTo(JenisAktivitas::class);
-    }
-
-    public function tanaman()
-    {
-        return $this->belongsTo(Tanaman::class);
+        return $this->hasMany(AktivitasPraktik::class);
     }
 }
