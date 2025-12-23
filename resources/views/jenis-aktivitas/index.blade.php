@@ -27,6 +27,7 @@
                         Aktivitas</th>
                     <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider w-48">
                         Butuh Tanaman</th>
+                    <th class="px-6 py-3 text-center text-xs font-semibold text-gray-600 uppercase tracking-wider w-36">Panen?</th>
                     <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider w-40">Aksi
                     </th>
                 </tr>
@@ -57,6 +58,13 @@
                                     </svg>
                                     Tidak
                                 </span>
+                            @endif
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            @if ($ja->is_panen)
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Ya</span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-50 text-gray-600 border border-gray-200">Tidak</span>
                             @endif
                         </td>
                         <td class="px-6 py-4 text-right">
@@ -90,7 +98,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="3" class="px-6 py-8 text-center text-sm text-gray-500">
+                        <td colspan="4" class="px-6 py-8 text-center text-sm text-gray-500">
                             Belum ada data jenis aktivitas. Klik tombol "Tambah Jenis Aktivitas" untuk memulai.
                         </td>
                     </tr>

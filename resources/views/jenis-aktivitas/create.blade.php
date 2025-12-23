@@ -39,6 +39,12 @@
                 <p class="mt-1 text-xs text-gray-500">Pilih "Ya" jika aktivitas ini memerlukan data tanaman</p>
             </div>
 
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Aktivitas Panen?</label>
+                <input type="checkbox" name="is_panen" value="1" {{ old('is_panen') ? 'checked' : '' }}>
+                <p class="mt-1 text-xs text-gray-500">Centang jika aktivitas ini merupakan panen</p>
+            </div>
+
             <div class="flex items-center gap-3 pt-4 border-t border-gray-200">
                 <button type="submit"
                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white font-medium shadow-sm border border-emerald-700/30 hover:bg-emerald-700 transition">
