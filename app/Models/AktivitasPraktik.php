@@ -20,6 +20,8 @@ class AktivitasPraktik extends Model
         'tanggal',
         'deskripsi',
         'foto',
+        'jumlah_panen',
+        'satuan',
     ];
 
     public function user()

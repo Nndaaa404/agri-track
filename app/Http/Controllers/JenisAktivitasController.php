@@ -23,11 +23,13 @@ class JenisAktivitasController extends Controller
         $request->validate([
             'nama_aktivitas' => 'required|string|max:255',
             'butuh_tanaman' => 'required|boolean',
+            'is_panen' => 'sometimes|boolean',
         ]);
 
         JenisAktivitas::create([
             'nama_aktivitas' => $request->nama_aktivitas,
             'butuh_tanaman' => $request->butuh_tanaman,
+            'is_panen' => $request->has('is_panen') ? 1 : 0,
         ]);
 
         return redirect()->route('jenis-aktivitas.index')
@@ -46,11 +48,13 @@ class JenisAktivitasController extends Controller
         $request->validate([
             'nama_aktivitas' => 'required|string|max:255',
             'butuh_tanaman' => 'required|boolean',
+            'is_panen' => 'sometimes|boolean',
         ]);
 
         $jenis_aktivita->update([
             'nama_aktivitas' => $request->nama_aktivitas,
             'butuh_tanaman' => $request->butuh_tanaman,
+            'is_panen' => $request->has('is_panen') ? 1 : 0,
         ]);
 
         return redirect()->route('jenis-aktivitas.index')
