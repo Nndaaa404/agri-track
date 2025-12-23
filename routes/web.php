@@ -31,5 +31,6 @@ Route::middleware('auth')->group(function () {
     Route::resource('aktivitas', AktivitasPraktikController::class)->parameters([
         'aktivitas' => 'aktivitas'
     ]);
+    Route::resource('user', App\Http\Controllers\UserController::class);
     Route::resource('tanaman', TanamanController::class);
 });
