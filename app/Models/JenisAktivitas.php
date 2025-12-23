@@ -12,6 +12,7 @@ class JenisAktivitas extends Model
     protected $fillable = [
         'nama_aktivitas',
         'butuh_tanaman',
+        'is_panen',
     ];
 
     public function aktivitasPraktik()
