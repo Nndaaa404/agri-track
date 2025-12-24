@@ -3,81 +3,118 @@
 @section('title', 'Tambah Aktivitas')
 
 @section('content')
-    <h1>Tambah Aktivitas Praktik</h1>
+    <div class="mb-6">
+        <h1 class="text-2xl font-semibold tracking-tight text-gray-800">Tambah Aktivitas Praktik</h1>
+        <p class="text-sm text-gray-500 mt-1">Tambahkan aktivitas praktik baru untuk siswa</p>
+    </div>
 
-    @if ($errors->any())
-        <div>
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 max-w-2xl">
+        <form method="POST" action="{{ route('aktivitas.store') }}" enctype="multipart/form-data" class="space-y-5">
+            @csrf
 
-    <form method="POST" action="{{ route('aktivitas.store') }}" enctype="multipart/form-data">
-        @csrf
+            @if ($errors->any())
+                <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                    <ul class="list-disc list-inside space-y-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-        <div>
-            <label>Greenhouse</label>
-            <select name="greenhouse_id" id="greenhouse_id">
-                <option value="">-- Pilih Greenhouse --</option>
-                @foreach ($greenhouses as $g)
-                    <option value="{{ $g->id }}" {{ old('greenhouse_id') == $g->id ? 'selected' : '' }}>{{ $g->nama_greenhouse }}</option>
-                @endforeach
-            </select>
-        </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Greenhouse</label>
+                <select name="greenhouse_id" id="greenhouse_id"
+                    class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60" required>
+                    <option value="">-- Pilih Greenhouse --</option>
+                    @foreach ($greenhouses as $g)
+                        <option value="{{ $g->id }}" {{ old('greenhouse_id') == $g->id ? 'selected' : '' }}>{{ $g->nama_greenhouse }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-        <div>
-            <label>Jenis Aktivitas</label>
-            <select name="jenis_aktivitas_id" id="jenis_aktivitas_id">
-                <option value="">-- Pilih Jenis Aktivitas --</option>
-                @foreach ($jenis as $j)
-                    <option value="{{ $j->id }}" data-butuh="{{ $j->butuh_tanaman ? 1 : 0 }}" data-ispanen="{{ $j->is_panen ? 1 : 0 }}" {{ old('jenis_aktivitas_id') == $j->id ? 'selected' : '' }}>
-                        {{ $j->nama_aktivitas }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Aktivitas</label>
+                <select name="jenis_aktivitas_id" id="jenis_aktivitas_id"
+                    class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60" required>
+                    <option value="">-- Pilih Jenis Aktivitas --</option>
+                    @foreach ($jenis as $j)
+                        <option value="{{ $j->id }}" data-butuh="{{ $j->butuh_tanaman ? 1 : 0 }}" data-ispanen="{{ $j->is_panen ? 1 : 0 }}" {{ old('jenis_aktivitas_id') == $j->id ? 'selected' : '' }}>
+                            {{ $j->nama_aktivitas }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-        <div id="tanaman_wrapper">
-            <label>Tanaman</label>
-            <select name="tanaman_id" id="tanaman_id">
-                <option value="">-- Pilih Tanaman --</option>
-                @foreach ($tanaman as $t)
-                    <option value="{{ $t->id }}" data-greenhouse="{{ $t->greenhouse_id }}" {{ old('tanaman_id') == $t->id ? 'selected' : '' }}>{{ $t->nama_tanaman }}</option>
-                @endforeach
-            </select>
-        </div>
+            <div id="tanaman_wrapper">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tanaman</label>
+                <select name="tanaman_id" id="tanaman_id"
+                    class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
+                    <option value="">-- Pilih Tanaman --</option>
+                    @foreach ($tanaman as $t)
+                        <option value="{{ $t->id }}" data-greenhouse="{{ $t->greenhouse_id }}" {{ old('tanaman_id') == $t->id ? 'selected' : '' }}>{{ $t->nama_tanaman }}</option>
+                    @endforeach
+                </select>
+            </div>
 
-        <div>
-            <label>Tanggal</label>
-            <input type="date" name="tanggal" value="{{ old('tanggal') }}">
-        </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
+                <input type="date" name="tanggal" value="{{ old('tanggal') }}"
+                    class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60" required>
+            </div>
 
-        <div>
-            <label>Deskripsi</label>
-            <textarea name="deskripsi">{{ old('deskripsi') }}</textarea>
-        </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
+                <textarea name="deskripsi" rows="4"
+                    class="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60 resize-vertical"
+                    placeholder="Jelaskan aktivitas yang dilakukan...">{{ old('deskripsi') }}</textarea>
+            </div>
 
-        <div id="panen_wrapper">
-            <label>Jumlah Panen</label>
-            <input type="number" step="0.01" name="jumlah_panen" value="{{ old('jumlah_panen') }}">
+            <div id="panen_wrapper" class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah Panen</label>
+                    <input type="number" step="0.01" name="jumlah_panen" value="{{ old('jumlah_panen') }}"
+                        class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60"
+                        placeholder="0.00">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Satuan</label>
+                    <input type="text" name="satuan" value="{{ old('satuan') }}"
+                        class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60"
+                        placeholder="kg, liter, dll">
+                </div>
+            </div>
 
-            <label>Satuan</label>
-            <input type="text" name="satuan" value="{{ old('satuan') }}">
-        </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Foto <span class="text-gray-500">(opsional)</span></label>
+                <input type="file" name="foto" accept="image/*"
+                    class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 file:mr-4 file:py-2 file:px-4 file:rounded-l-lg file:border-0 file:text-sm file:font-medium file:bg-gray-50 file:text-gray-700 hover:file:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
+                <p class="text-xs text-gray-500 mt-1">Format: JPG, PNG, GIF. Maksimal 5MB.</p>
+            </div>
 
-        <div>
-            <label>Foto</label>
-            <input type="file" name="foto" accept="image/*">
-        </div>
-
-        <div>
-            <button type="submit">Simpan</button>
-            <a href="{{ route('aktivitas.index') }}">Batal</a>
-        </div>
-    </form>
+            <div class="flex items-center gap-3 pt-4 border-t border-gray-200">
+                <button type="submit"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white font-medium shadow-sm border border-emerald-700/30 hover:bg-emerald-700 transition">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                        <polyline points="17 21 17 13 7 13 7 21" />
+                        <polyline points="7 3 7 8 15 8" />
+                    </svg>
+                    Simpan
+                </button>
+                <a href="{{ route('aktivitas.index') }}"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white text-gray-700 font-medium border border-gray-300 hover:bg-gray-50 transition">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12H5" />
+                        <path d="M12 19l-7-7 7-7" />
+                    </svg>
+                    Batal
+                </a>
+            </div>
+        </form>
+    </div>
 
     <script>
         function refreshVisibility() {
