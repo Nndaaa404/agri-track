@@ -8,6 +8,7 @@ use App\Http\Controllers\GreenhouseController;
 use App\Http\Controllers\JenisAktivitasController;
 use App\Http\Controllers\TanamanController;
 use App\Http\Controllers\AktivitasPraktikController;
+use App\Http\Controllers\MonitoringAktivitasSiswaController;
 
 
 Route::get('/', function () {
@@ -30,6 +31,11 @@ Route::middleware('auth')->group(function () {
         Route::resource('greenhouse', GreenhouseController::class);
         Route::resource('jenis-aktivitas', JenisAktivitasController::class);
         Route::resource('tanaman', TanamanController::class);
+
+        Route::get('monitoring/aktivitas-siswa', [MonitoringAktivitasSiswaController::class, 'index'])
+            ->name('monitoring.aktivitas-siswa.index');
+        Route::get('monitoring/aktivitas-siswa/{aktivitas}', [MonitoringAktivitasSiswaController::class, 'show'])
+            ->name('monitoring.aktivitas-siswa.show');
     });
 
     Route::middleware('role:siswa')->group(function () {
