@@ -70,6 +70,20 @@
                 @endif
 
                 @if ($role === 'guru' || $role === 'admin')
+                    <a href="{{ route('monitoring.aktivitas-siswa.index') }}"
+                        class="group flex items-center gap-3.5 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 ease-in-out
+                       {{ request()->routeIs('monitoring.aktivitas-siswa.*')
+                           ? 'bg-emerald-700/60 text-white shadow-md ring-1 ring-emerald-600/50'
+                           : 'text-emerald-100 hover:bg-emerald-700/40 hover:text-white hover:translate-x-1' }}">
+                        <svg class="h-5 w-5 {{ request()->routeIs('monitoring.aktivitas-siswa.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }}"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 11l3 3L22 4" />
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                        </svg>
+                        <span>Monitoring Aktivitas</span>
+                    </a>
+
                     <a href="{{ route('greenhouse.index') }}"
                        class="group flex items-center gap-3.5 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 ease-in-out
                        {{ request()->routeIs('greenhouse.*')
