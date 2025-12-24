@@ -26,11 +26,19 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('auth');
 
 Route::middleware('auth')->group(function () {
-    Route::resource('greenhouse', GreenhouseController::class);
-    Route::resource('jenis-aktivitas', JenisAktivitasController::class);
-    Route::resource('aktivitas', AktivitasPraktikController::class)->parameters([
-        'aktivitas' => 'aktivitas'
-    ]);
-    Route::resource('user', App\Http\Controllers\UserController::class);
-    Route::resource('tanaman', TanamanController::class);
+    Route::middleware('role:guru,admin')->group(function () {
+        Route::resource('greenhouse', GreenhouseController::class);
+        Route::resource('jenis-aktivitas', JenisAktivitasController::class);
+        Route::resource('tanaman', TanamanController::class);
+    });
+
+    Route::middleware('role:siswa')->group(function () {
+        Route::resource('aktivitas', AktivitasPraktikController::class)->parameters([
+            'aktivitas' => 'aktivitas'
+        ]);
+    });
+
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('user', App\Http\Controllers\UserController::class);
+    });
 });
