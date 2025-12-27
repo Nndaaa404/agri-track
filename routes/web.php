@@ -9,6 +9,7 @@ use App\Http\Controllers\JenisAktivitasController;
 use App\Http\Controllers\TanamanController;
 use App\Http\Controllers\AktivitasPraktikController;
 use App\Http\Controllers\MonitoringAktivitasSiswaController;
+use App\Http\Controllers\WeatherController;
 
 
 Route::get('/', function () {
@@ -27,6 +28,8 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('auth');
 
 Route::middleware('auth')->group(function () {
+    Route::get('weather/current', [WeatherController::class, 'current'])->name('weather.current');
+
     Route::middleware('role:guru,admin')->group(function () {
         Route::get('jenis-aktivitas/search', [JenisAktivitasController::class, 'search'])->name('jenis-aktivitas.search');
         Route::get('tanaman/search', [TanamanController::class, 'search'])->name('tanaman.search');
