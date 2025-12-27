@@ -6,17 +6,51 @@
     <h1 class="text-2xl font-semibold tracking-tight text-gray-800 mb-6">Dashboard</h1>
 
     @if (!empty($weatherCurrent))
-        <div>
-            <div>Status Cuaca Terkini</div>
-            <div>
-                Lokasi: {{ $weatherCurrent['name'] ?? '-' }}
-                {{ $weatherCurrent['country'] ? '(' . $weatherCurrent['country'] . ')' : '' }}
-            </div>
-            <div>
-                Cuaca: {{ $weatherCurrent['weather_description'] ?? ($weatherCurrent['weather_main'] ?? '-') }}
-            </div>
-            <div>
-                Suhu: {{ $weatherCurrent['temp'] ?? '-' }}°C
+        <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <!-- Main Info -->
+                <div class="flex items-center gap-4">
+                    @if(isset($weatherCurrent['icon']))
+                        <div class="bg-blue-50 rounded-lg p-2 border border-blue-100">
+                            <img src="https://openweathermap.org/img/wn/{{ $weatherCurrent['icon'] }}@2x.png"
+                                 alt="{{ $weatherCurrent['weather_description'] }}"
+                                 class="w-12 h-12">
+                        </div>
+                    @endif
+                    <div>
+                        <div class="text-xs font-medium text-gray-500 tracking-wide uppercase mb-1">Status Cuaca Terkini</div>
+                        <div class="flex items-baseline gap-2">
+                            <h2 class="text-3xl font-semibold text-gray-900">{{ round($weatherCurrent['temp']) }}°C</h2>
+                            <span class="text-lg text-gray-600 capitalize">{{ $weatherCurrent['weather_description'] ?? ($weatherCurrent['weather_main'] ?? '-') }}</span>
+                        </div>
+                        <div class="flex items-center gap-1 text-gray-500 mt-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span class="text-sm">
+                                {{ $weatherCurrent['name'] ?? '-' }}
+                                {{ $weatherCurrent['country'] ? ', ' . $weatherCurrent['country'] : '' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Details Grid -->
+                <div class="grid grid-cols-3 gap-8 w-full md:w-auto">
+                    <div class="text-center">
+                        <div class="text-xs text-gray-500 mb-1 uppercase tracking-wider">Terasa</div>
+                        <div class="font-semibold text-gray-900">{{ round($weatherCurrent['feels_like'] ?? 0) }}°</div>
+                    </div>
+                    <div class="text-center border-l border-gray-200 pl-8">
+                        <div class="text-xs text-gray-500 mb-1 uppercase tracking-wider">Lembab</div>
+                        <div class="font-semibold text-gray-900">{{ $weatherCurrent['humidity'] ?? 0 }}%</div>
+                    </div>
+                    <div class="text-center border-l border-gray-200 pl-8">
+                        <div class="text-xs text-gray-500 mb-1 uppercase tracking-wider">Angin</div>
+                        <div class="font-semibold text-gray-900">{{ round($weatherCurrent['wind_speed'] ?? 0, 1) }} <span class="text-xs font-normal text-gray-500">m/s</span></div>
+                    </div>
+                </div>
             </div>
         </div>
     @endif
