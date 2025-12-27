@@ -37,6 +37,8 @@ Route::middleware('auth')->group(function () {
 
         Route::get('monitoring/aktivitas-siswa', [MonitoringAktivitasSiswaController::class, 'index'])
             ->name('monitoring.aktivitas-siswa.index');
+        Route::get('monitoring/aktivitas-siswa/search', [MonitoringAktivitasSiswaController::class, 'search'])
+            ->name('monitoring.aktivitas-siswa.search');
         Route::get('monitoring/aktivitas-siswa/{aktivitas}', [MonitoringAktivitasSiswaController::class, 'show'])
             ->name('monitoring.aktivitas-siswa.show');
     });
