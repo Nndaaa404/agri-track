@@ -5,6 +5,22 @@
 @section('content')
     <h1 class="text-2xl font-semibold tracking-tight text-gray-800 mb-6">Dashboard</h1>
 
+    @if (!empty($weatherCurrent))
+        <div>
+            <div>Status Cuaca Terkini</div>
+            <div>
+                Lokasi: {{ $weatherCurrent['name'] ?? '-' }}
+                {{ $weatherCurrent['country'] ? '(' . $weatherCurrent['country'] . ')' : '' }}
+            </div>
+            <div>
+                Cuaca: {{ $weatherCurrent['weather_description'] ?? ($weatherCurrent['weather_main'] ?? '-') }}
+            </div>
+            <div>
+                Suhu: {{ $weatherCurrent['temp'] ?? '-' }}°C
+            </div>
+        </div>
+    @endif
+
     <div class="grid grid-cols-3 gap-6 mb-8">
         <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 relative overflow-hidden">
             <div class="absolute -right-4 -top-4 h-20 w-20 bg-blue-100/50 rounded-full"></div>
