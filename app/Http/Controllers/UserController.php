@@ -14,6 +14,38 @@ class UserController extends Controller
         return view('user.index', compact('users'));
     }
 
+    public function search(Request $request)
+    {
+        $term = trim((string) $request->query('q', ''));
+        $role = (string) $request->query('role', '');
+        $sort = (string) $request->query('sort', 'newest');
+
+        $query = User::query();
+
+        if ($term !== '') {
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', "%{$term}%")
+                    ->orWhere('email', 'like', "%{$term}%");
+            });
+        }
+
+        if (in_array($role, ['admin', 'guru', 'siswa'], true)) {
+            $query->where('role', $role);
+        }
+
+        if ($sort === 'oldest') {
+            $query->orderBy('created_at', 'asc');
+        } else {
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $users = $query->get();
+
+        return response()->json([
+            'html' => view('user.partials.rows', compact('users'))->render(),
+        ]);
+    }
+
     public function create()
     {
         return view('user.create');

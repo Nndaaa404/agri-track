@@ -28,6 +28,9 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 
 Route::middleware('auth')->group(function () {
     Route::middleware('role:guru,admin')->group(function () {
+        Route::get('jenis-aktivitas/search', [JenisAktivitasController::class, 'search'])->name('jenis-aktivitas.search');
+        Route::get('tanaman/search', [TanamanController::class, 'search'])->name('tanaman.search');
+
         Route::resource('greenhouse', GreenhouseController::class);
         Route::resource('jenis-aktivitas', JenisAktivitasController::class);
         Route::resource('tanaman', TanamanController::class);
@@ -39,12 +42,14 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:siswa')->group(function () {
+        Route::get('aktivitas/search', [AktivitasPraktikController::class, 'search'])->name('aktivitas.search');
         Route::resource('aktivitas', AktivitasPraktikController::class)->parameters([
             'aktivitas' => 'aktivitas'
         ]);
     });
 
     Route::middleware('role:admin')->group(function () {
+        Route::get('user/search', [App\Http\Controllers\UserController::class, 'search'])->name('user.search');
         Route::resource('user', App\Http\Controllers\UserController::class);
     });
 });

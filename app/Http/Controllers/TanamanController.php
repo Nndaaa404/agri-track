@@ -14,6 +14,26 @@ class TanamanController extends Controller
         return view('tanaman.index', compact('tanaman'));
     }
 
+    public function search(Request $request)
+    {
+        $term = trim((string) $request->query('q', ''));
+
+        $query = Tanaman::query()->with('greenhouse');
+
+        if ($term !== '') {
+            $query->where(function ($q) use ($term) {
+                $q->where('nama_tanaman', 'like', "%{$term}%")
+                    ->orWhere('varietas', 'like', "%{$term}%");
+            });
+        }
+
+        $tanaman = $query->orderBy('nama_tanaman')->get();
+
+        return response()->json([
+            'html' => view('tanaman.partials.rows', compact('tanaman'))->render(),
+        ]);
+    }
+
     public function create()
     {
         $greenhouses = Greenhouse::all();

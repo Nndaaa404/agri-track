@@ -14,8 +14,55 @@ class AktivitasPraktikController extends Controller
 {
     public function index()
     {
-        $aktivitas = AktivitasPraktik::with(['jenisAktivitas', 'greenhouse', 'tanaman'])->orderBy('tanggal', 'desc')->get();
-        return view('aktivitas.index', compact('aktivitas'));
+        $aktivitas = AktivitasPraktik::with(['jenisAktivitas', 'greenhouse', 'tanaman'])
+            ->orderBy('tanggal', 'desc')
+            ->get();
+
+        $greenhouses = Greenhouse::orderBy('nama_greenhouse')->get();
+        $jenisAktivitas = JenisAktivitas::orderBy('nama_aktivitas')->get();
+
+        return view('aktivitas.index', compact('aktivitas', 'greenhouses', 'jenisAktivitas'));
+    }
+
+    public function search(Request $request)
+    {
+        $term = trim((string) $request->query('q', ''));
+        $greenhouseId = $request->query('greenhouse_id');
+        $jenisAktivitasId = $request->query('jenis_aktivitas_id');
+        $isPanen = $request->query('is_panen');
+
+        $query = AktivitasPraktik::query()
+            ->with(['jenisAktivitas', 'greenhouse', 'tanaman'])
+            ->orderBy('tanggal', 'desc');
+
+        if ($term !== '') {
+            $query->where(function ($q) use ($term) {
+                $q->where('deskripsi', 'like', "%{$term}%")
+                    ->orWhereHas('jenisAktivitas', function ($ja) use ($term) {
+                        $ja->where('nama_aktivitas', 'like', "%{$term}%");
+                    });
+            });
+        }
+
+        if (is_numeric($greenhouseId)) {
+            $query->where('greenhouse_id', (int) $greenhouseId);
+        }
+
+        if (is_numeric($jenisAktivitasId)) {
+            $query->where('jenis_aktivitas_id', (int) $jenisAktivitasId);
+        }
+
+        if ($isPanen === '0' || $isPanen === '1') {
+            $query->whereHas('jenisAktivitas', function ($ja) use ($isPanen) {
+                $ja->where('is_panen', (int) $isPanen);
+            });
+        }
+
+        $aktivitas = $query->get();
+
+        return response()->json([
+            'html' => view('aktivitas.partials.rows', compact('aktivitas'))->render(),
+        ]);
     }
 
     public function create()

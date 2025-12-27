@@ -13,6 +13,23 @@ class JenisAktivitasController extends Controller
         return view('jenis-aktivitas.index', compact('jenisAktivitas'));
     }
 
+    public function search(Request $request)
+    {
+        $term = trim((string) $request->query('q', ''));
+
+        $query = JenisAktivitas::query();
+
+        if ($term !== '') {
+            $query->where('nama_aktivitas', 'like', "%{$term}%");
+        }
+
+        $jenisAktivitas = $query->orderBy('nama_aktivitas')->get();
+
+        return response()->json([
+            'html' => view('jenis-aktivitas.partials.rows', compact('jenisAktivitas'))->render(),
+        ]);
+    }
+
     public function create()
     {
         return view('jenis-aktivitas.create');
