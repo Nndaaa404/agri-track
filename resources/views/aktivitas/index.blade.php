@@ -23,7 +23,8 @@
     <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 mb-6">
         <div class="flex flex-col sm:flex-row gap-4">
             <div class="flex-1">
-                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Cari Aktivitas</label>
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Cari
+                    Aktivitas</label>
                 <div class="relative group">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <svg class="h-5 w-5 text-gray-400 group-focus-within:text-emerald-500 transition-colors duration-200"
@@ -33,17 +34,19 @@
                             <line x1="21" y1="21" x2="16.65" y2="16.65" />
                         </svg>
                     </div>
-                    <input type="text" placeholder="Cari deskripsi aktivitas..."
+                    <input id="aktivitasSearch" name="q" type="text" placeholder="Cari deskripsi aktivitas..."
                         class="w-full h-11 pl-10 pr-4 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all duration-200 shadow-sm">
                 </div>
             </div>
             <div class="sm:w-48">
                 <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Greenhouse</label>
                 <div class="relative">
-                    <select class="w-full h-11 pl-4 pr-10 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 appearance-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all duration-200 shadow-sm cursor-pointer">
+                    <select id="aktivitasGreenhouse" name="greenhouse_id"
+                        class="w-full h-11 pl-4 pr-10 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 appearance-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all duration-200 shadow-sm cursor-pointer">
                         <option value="">Semua Greenhouse</option>
-                        <option value="1">Greenhouse A</option>
-                        <option value="2">Greenhouse B</option>
+                        @foreach ($greenhouses as $g)
+                            <option value="{{ $g->id }}">{{ $g->nama_greenhouse }}</option>
+                        @endforeach
                     </select>
                     <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
                         <svg class="h-4 w-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -54,13 +57,15 @@
                 </div>
             </div>
             <div class="sm:w-48">
-                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Jenis Aktivitas</label>
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Jenis
+                    Aktivitas</label>
                 <div class="relative">
-                    <select class="w-full h-11 pl-4 pr-10 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 appearance-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all duration-200 shadow-sm cursor-pointer">
+                    <select id="aktivitasJenis" name="jenis_aktivitas_id"
+                        class="w-full h-11 pl-4 pr-10 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 appearance-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all duration-200 shadow-sm cursor-pointer">
                         <option value="">Semua Jenis</option>
-                        <option value="penyiraman">Penyiraman</option>
-                        <option value="penyiangan">Penyiangan</option>
-                        <option value="panen">Panen</option>
+                        @foreach ($jenisAktivitas as $ja)
+                            <option value="{{ $ja->id }}">{{ $ja->nama_aktivitas }}</option>
+                        @endforeach
                     </select>
                     <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
                         <svg class="h-4 w-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -73,7 +78,8 @@
             <div class="sm:w-36">
                 <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Status Panen</label>
                 <div class="relative">
-                    <select class="w-full h-11 pl-4 pr-10 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 appearance-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all duration-200 shadow-sm cursor-pointer">
+                    <select id="aktivitasIsPanen" name="is_panen"
+                        class="w-full h-11 pl-4 pr-10 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 appearance-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all duration-200 shadow-sm cursor-pointer">
                         <option value="">Semua</option>
                         <option value="1">Ya</option>
                         <option value="0">Tidak</option>
@@ -93,64 +99,58 @@
         <table class="w-full">
             <thead class="bg-gray-50 border-b border-gray-200">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Tanggal</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Nama Aktivitas</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Greenhouse</th>
-                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider w-40">Aksi</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Tanggal
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Nama
+                        Aktivitas</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Greenhouse
+                    </th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider w-40">Aksi
+                    </th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-200">
-                @forelse ($aktivitas as $a)
-                    <tr class="hover:bg-gray-50 transition">
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ \Carbon\Carbon::parse($a->tanggal)->format('d/m/Y') }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ optional($a->jenisAktivitas)->nama_aktivitas }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ optional($a->greenhouse)->nama_greenhouse }}</td>
-                        <td class="px-6 py-4 text-right">
-                            <div class="inline-flex items-center gap-2">
-                                <a href="{{ route('aktivitas.show', $a->id) }}"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-gray-700 bg-gray-50 border border-gray-200 hover:bg-gray-100 transition">
-                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                                        <circle cx="12" cy="12" r="3" />
-                                    </svg>
-                                    Detail
-                                </a>
-                                <a href="{{ route('aktivitas.edit', $a->id) }}"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 transition">
-                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                    </svg>
-                                    Edit
-                                </a>
-                                <form method="POST" action="{{ route('aktivitas.destroy', $a->id) }}" class="inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" onclick="return confirm('Yakin ingin menghapus aktivitas ini?')"
-                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 transition">
-                                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <path d="M3 6h18" />
-                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                            <path d="M10 11v6" />
-                                            <path d="M14 11v6" />
-                                        </svg>
-                                        Hapus
-                                    </button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="4" class="px-6 py-8 text-center text-sm text-gray-500">
-                            Belum ada aktivitas praktik.
-                        </td>
-                    </tr>
-                @endforelse
+            <tbody id="aktivitasTbody" class="divide-y divide-gray-200">
+                @include('aktivitas.partials.rows', ['aktivitas' => $aktivitas])
             </tbody>
         </table>
     </div>
+
+    <script>
+        (function() {
+            const input = document.getElementById('aktivitasSearch');
+            const greenhouse = document.getElementById('aktivitasGreenhouse');
+            const jenis = document.getElementById('aktivitasJenis');
+            const isPanen = document.getElementById('aktivitasIsPanen');
+            const tbody = document.getElementById('aktivitasTbody');
+            if (!input || !greenhouse || !jenis || !isPanen || !tbody) return;
+
+            let timer = null;
+            async function runSearch() {
+                const params = new URLSearchParams();
+                if (input.value.trim() !== '') params.set('q', input.value.trim());
+                if (greenhouse.value !== '') params.set('greenhouse_id', greenhouse.value);
+                if (jenis.value !== '') params.set('jenis_aktivitas_id', jenis.value);
+                if (isPanen.value !== '') params.set('is_panen', isPanen.value);
+
+                const res = await fetch(@json(route('aktivitas.search')) + '?' + params.toString(), {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!res.ok) return;
+                const data = await res.json();
+                tbody.innerHTML = data.html;
+            }
+
+            input.addEventListener('input', function() {
+                clearTimeout(timer);
+                timer = setTimeout(runSearch, 300);
+            });
+            greenhouse.addEventListener('change', runSearch);
+            jenis.addEventListener('change', runSearch);
+            isPanen.addEventListener('change', runSearch);
+        })();
+    </script>
 @endsection
