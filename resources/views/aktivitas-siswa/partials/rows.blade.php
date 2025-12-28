@@ -1,6 +1,6 @@
 @forelse ($aktivitas as $a)
     <tr>
-        <td class="px-6 py-4 text-sm text-gray-900">{{ \Carbon\Carbon::parse($a->tanggal)->format('d/m/Y') }}</td>
+        <td class="px-6 py-4 text-sm text-gray-900">{{ $a->tanggal?->format('d/m/Y') ?? '-' }}</td>
         <td class="px-6 py-4 text-sm text-gray-900">{{ optional($a->user)->name ?? '-' }}</td>
         <td class="px-6 py-4 text-sm text-gray-900">{{ optional($a->jenisAktivitas)->nama_aktivitas ?? '-' }}</td>
         <td class="px-6 py-4 text-sm text-gray-900">{{ optional($a->greenhouse)->nama_greenhouse ?? '-' }}</td>

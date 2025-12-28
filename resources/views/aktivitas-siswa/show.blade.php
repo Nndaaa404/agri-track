@@ -20,7 +20,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
                     <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">
-                        {{ \Carbon\Carbon::parse($aktivitas->tanggal)->format('d F Y') }}</div>
+                        {{ $aktivitas->tanggal?->format('d F Y') ?? '-' }}</div>
                 </div>
 
                 <div>
