@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\AktivitasPraktik;
+use App\Models\Greenhouse;
+use App\Models\JenisAktivitas;
 use App\Models\Tanaman;
 use App\Models\User;
 use App\Services\OpenWeatherMapService;
@@ -17,8 +19,13 @@ class DashboardController extends Controller
         $user = Auth::user();
         $dashboardRole = $user?->role;
 
-        $card1Label = 'Jumlah User';
-        $card1Value = 0;
+        $formatKg = function ($value) {
+            $formatted = number_format((float) $value, 2, ',', '.');
+            return rtrim(rtrim($formatted, '0'), ',');
+        };
+
+        $card1Label = 'Total Panen (kg)';
+        $card1Value = '0';
         $card2Label = 'Jumlah Aktivitas';
         $card2Value = 0;
         $card3Label = 'Greenhouse';
@@ -28,13 +35,29 @@ class DashboardController extends Controller
         $latestUsers = collect();
         $latestAktivitas = collect();
 
+        $adminTotalTanaman = null;
+        $adminTotalGreenhouse = null;
+        $adminTotalJenisAktivitas = null;
+        $adminTotalAktivitas = null;
+
         if ($dashboardRole === 'admin') {
-            $card1Label = 'Jumlah User';
-            $card1Value = User::query()->count();
-            $card2Label = 'Jumlah Tanaman';
-            $card2Value = Tanaman::query()->count();
-            $card3Label = 'Greenhouse';
-            $card3Value = \App\Models\Greenhouse::query()->count();
+            $totalPanenKg = AktivitasPraktik::query()
+                ->whereHas('jenisAktivitas', function ($ja) {
+                    $ja->where('is_panen', 1);
+                })
+                ->sum('jumlah_panen');
+
+            $card1Label = 'Total Panen (kg)';
+            $card1Value = $formatKg($totalPanenKg);
+            $card2Label = 'Jumlah Guru';
+            $card2Value = User::query()->where('role', 'guru')->count();
+            $card3Label = 'Jumlah Siswa';
+            $card3Value = User::query()->where('role', 'siswa')->count();
+
+            $adminTotalTanaman = Tanaman::query()->count();
+            $adminTotalGreenhouse = Greenhouse::query()->count();
+            $adminTotalJenisAktivitas = JenisAktivitas::query()->count();
+            $adminTotalAktivitas = AktivitasPraktik::query()->count();
 
             $latestTanaman = Tanaman::query()
                 ->with('greenhouse')
@@ -54,16 +77,25 @@ class DashboardController extends Controller
                 ->limit(5)
                 ->get();
         } elseif ($dashboardRole === 'guru') {
-            $card1Label = 'Jumlah Siswa';
-            $card1Value = User::query()->where('role', 'siswa')->count();
-            $card2Label = 'Aktivitas Siswa';
-            $card2Value = AktivitasPraktik::query()
+            $totalPanenSiswaKg = AktivitasPraktik::query()
+                ->whereHas('user', function ($query) {
+                    $query->where('role', 'siswa');
+                })
+                ->whereHas('jenisAktivitas', function ($ja) {
+                    $ja->where('is_panen', 1);
+                })
+                ->sum('jumlah_panen');
+
+            $card1Label = 'Total Panen Siswa (kg)';
+            $card1Value = $formatKg($totalPanenSiswaKg);
+            $card2Label = 'Jumlah Siswa';
+            $card2Value = User::query()->where('role', 'siswa')->count();
+            $card3Label = 'Aktivitas Siswa';
+            $card3Value = AktivitasPraktik::query()
                 ->whereHas('user', function ($query) {
                     $query->where('role', 'siswa');
                 })
                 ->count();
-            $card3Label = 'Greenhouse';
-            $card3Value = \App\Models\Greenhouse::query()->count();
 
             $latestAktivitas = AktivitasPraktik::query()
                 ->with(['user', 'jenisAktivitas', 'greenhouse', 'tanaman'])
@@ -75,17 +107,19 @@ class DashboardController extends Controller
                 ->limit(10)
                 ->get();
         } elseif ($dashboardRole === 'siswa' && $user) {
-            $card1Label = 'Panen Saya';
-            $card1Value = AktivitasPraktik::query()
+            $totalPanenSayaKg = AktivitasPraktik::query()
                 ->where('user_id', $user->id)
                 ->whereHas('jenisAktivitas', function ($ja) {
                     $ja->where('is_panen', 1);
                 })
-                ->count();
+                ->sum('jumlah_panen');
+
+            $card1Label = 'Total Panen Saya (kg)';
+            $card1Value = $formatKg($totalPanenSayaKg);
             $card2Label = 'Aktivitas Saya';
             $card2Value = AktivitasPraktik::query()->where('user_id', $user->id)->count();
             $card3Label = 'Greenhouse';
-            $card3Value = \App\Models\Greenhouse::query()->count();
+            $card3Value = Greenhouse::query()->count();
 
             $latestAktivitas = AktivitasPraktik::query()
                 ->with(['jenisAktivitas', 'greenhouse', 'tanaman'])
@@ -108,6 +142,10 @@ class DashboardController extends Controller
             'latestTanaman',
             'latestUsers',
             'latestAktivitas',
+            'adminTotalTanaman',
+            'adminTotalGreenhouse',
+            'adminTotalJenisAktivitas',
+            'adminTotalAktivitas',
         ));
     }
 }

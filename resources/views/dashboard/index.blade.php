@@ -69,7 +69,7 @@
                     <div class="mt-3 text-3xl font-semibold text-gray-900">{{ $card1Value ?? 0 }}</div>
                 </div>
                 <div
-                    class="h-10 w-10 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center flex-shrink-0">
+                    class="h-10 w-10 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
                     <svg class="h-5 w-5 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -90,7 +90,7 @@
                     <div class="mt-3 text-3xl font-semibold text-gray-900">{{ $card2Value ?? 0 }}</div>
                 </div>
                 <div
-                    class="h-10 w-10 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center flex-shrink-0">
+                    class="h-10 w-10 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
                     <svg class="h-5 w-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M8 6h13"></path>
@@ -113,7 +113,7 @@
                     <div class="mt-3 text-3xl font-semibold text-gray-900">{{ $card3Value ?? 0 }}</div>
                 </div>
                 <div
-                    class="h-10 w-10 rounded-lg bg-green-50 border border-green-200 flex items-center justify-center flex-shrink-0">
+                    class="h-10 w-10 rounded-lg bg-green-50 border border-green-200 flex items-center justify-center shrink-0">
                     <svg class="h-5 w-5 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="7" width="18" height="13" rx="2"></rect>
@@ -123,6 +123,31 @@
             </div>
         </div>
     </div>
+
+    @if (($dashboardRole ?? null) === 'admin')
+        <div class="grid grid-cols-3 gap-6 mb-6">
+            <div>
+                <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">Total Tanaman</div>
+                <div class="mt-2 text-2xl font-semibold text-gray-900">{{ $adminTotalTanaman ?? 0 }}</div>
+            </div>
+
+            <div>
+                <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">Total Greenhouse</div>
+                <div class="mt-2 text-2xl font-semibold text-gray-900">{{ $adminTotalGreenhouse ?? 0 }}</div>
+            </div>
+
+            <div>
+                <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">Jenis Aktivitas</div>
+                <div class="mt-2 text-2xl font-semibold text-gray-900">{{ $adminTotalJenisAktivitas ?? 0 }}</div>
+            </div>
+        </div>
+
+        <div class="mb-8">
+            <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">Total Aktivitas yang Telah Dilakukan
+            </div>
+            <div class="mt-2 text-2xl font-semibold text-gray-900">{{ $adminTotalAktivitas ?? 0 }}</div>
+        </div>
+    @endif
 
     <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
         @if (($dashboardRole ?? null) === 'admin')
