@@ -21,7 +21,7 @@
 </head>
 
 <body class="bg-gray-50 text-gray-900 antialiased selection:bg-emerald-500 selection:text-white">
-    <div class="min-h-screen flex">
+    <div class="h-screen flex overflow-hidden">
 
         <aside class="w-72 bg-emerald-800 text-emerald-50 border-r border-emerald-700/50 flex flex-col shadow-xl z-20 relative">
 
@@ -30,8 +30,8 @@
                     <span class="text-white font-bold text-lg">AG</span>
                 </div>
                 <div class="flex flex-col">
-                    <span class="text-lg font-bold tracking-tight text-white">Greenhouse</span>
-                    <span class="text-xs font-medium text-emerald-300/90 tracking-wider uppercase">AgriTrack System</span>
+                    <span class="text-lg font-bold tracking-tight text-white">AGRI TRACK</span>
+                    <span class="text-xs font-medium text-emerald-300/90 tracking-wider uppercase">Aktivitas Praktik Siswa</span>
                 </div>
             </div>
 
@@ -45,10 +45,7 @@
                    {{ request()->routeIs('dashboard')
                       ? 'bg-emerald-700/60 text-white shadow-md shadow-emerald-900/10 ring-1 ring-emerald-600/50'
                       : 'text-emerald-100 hover:bg-emerald-700/40 hover:text-white hover:translate-x-1' }}">
-                    <svg class="h-5 w-5 {{ request()->routeIs('dashboard') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }} transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 12l9-9 9 9" />
-                        <path d="M9 21V9h6v12" />
-                    </svg>
+                    <span class="material-symbols-rounded {{ request()->routeIs('dashboard') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }} transition-colors text-2xl">dashboard</span>
                     <span>Dashboard</span>
                 </a>
 
@@ -62,10 +59,7 @@
                        {{ request()->routeIs('aktivitas.*')
                           ? 'bg-emerald-700/60 text-white shadow-md ring-1 ring-emerald-600/50'
                           : 'text-emerald-100 hover:bg-emerald-700/40 hover:text-white hover:translate-x-1' }}">
-                        <svg class="h-5 w-5 {{ request()->routeIs('aktivitas.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 11l3 3L22 4" />
-                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                        </svg>
+                        <span class="material-symbols-rounded {{ request()->routeIs('aktivitas.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }} transition-colors text-2xl">checklist</span>
                         <span>Aktivitas</span>
                     </a>
                 @endif
@@ -76,12 +70,7 @@
                        {{ request()->routeIs('monitoring.aktivitas-siswa.*')
                            ? 'bg-emerald-700/60 text-white shadow-md ring-1 ring-emerald-600/50'
                            : 'text-emerald-100 hover:bg-emerald-700/40 hover:text-white hover:translate-x-1' }}">
-                        <svg class="h-5 w-5 {{ request()->routeIs('monitoring.aktivitas-siswa.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }}"
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 11l3 3L22 4" />
-                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                        </svg>
+                        <span class="material-symbols-rounded {{ request()->routeIs('monitoring.aktivitas-siswa.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }} transition-colors text-2xl">assessment</span>
                         <span>Monitoring Aktivitas</span>
                     </a>
 
@@ -90,10 +79,7 @@
                        {{ request()->routeIs('greenhouse.*')
                           ? 'bg-emerald-700/60 text-white shadow-md ring-1 ring-emerald-600/50'
                           : 'text-emerald-100 hover:bg-emerald-700/40 hover:text-white hover:translate-x-1' }}">
-                        <svg class="h-5 w-5 {{ request()->routeIs('greenhouse.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="7" width="18" height="13" rx="2" />
-                            <path d="M7 7V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" />
-                        </svg>
+                        <span class="material-symbols-rounded {{ request()->routeIs('greenhouse.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }} transition-colors text-2xl">garage_home</span>
                         <span>Greenhouse</span>
                     </a>
 
@@ -102,14 +88,7 @@
                        {{ request()->routeIs('jenis-aktivitas.*')
                           ? 'bg-emerald-700/60 text-white shadow-md ring-1 ring-emerald-600/50'
                           : 'text-emerald-100 hover:bg-emerald-700/40 hover:text-white hover:translate-x-1' }}">
-                        <svg class="h-5 w-5 {{ request()->routeIs('jenis-aktivitas.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M8 6h13" />
-                            <path d="M8 12h13" />
-                            <path d="M8 18h13" />
-                            <path d="M3 6h.01" />
-                            <path d="M3 12h.01" />
-                            <path d="M3 18h.01" />
-                        </svg>
+                        <span class="material-symbols-rounded {{ request()->routeIs('jenis-aktivitas.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }} transition-colors text-2xl">list</span>
                         <span>Jenis Aktivitas</span>
                     </a>
 
@@ -118,11 +97,7 @@
                        {{ request()->routeIs('tanaman.*')
                           ? 'bg-emerald-700/60 text-white shadow-md ring-1 ring-emerald-600/50'
                           : 'text-emerald-100 hover:bg-emerald-700/40 hover:text-white hover:translate-x-1' }}">
-                        <svg class="h-5 w-5 {{ request()->routeIs('tanaman.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14 22c0-4.418-3.582-8-8-8" />
-                            <path d="M14 22c0-7.732 6.268-14 14-14" />
-                            <path d="M10 10c0-2.761-2.239-5-5-5 0 2.761 2.239 5 5 5Z" />
-                        </svg>
+                        <span class="material-symbols-rounded {{ request()->routeIs('tanaman.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }} transition-colors text-2xl">psychiatry</span>
                         <span>Tanaman</span>
                     </a>
                 @endif
@@ -136,10 +111,7 @@
                        {{ request()->routeIs('user.*')
                           ? 'bg-emerald-700/60 text-white shadow-md ring-1 ring-emerald-600/50'
                           : 'text-emerald-100 hover:bg-emerald-700/40 hover:text-white hover:translate-x-1' }}">
-                        <svg class="h-5 w-5 {{ request()->routeIs('user.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                            <circle cx="12" cy="7" r="4" />
-                        </svg>
+                        <span class="material-symbols-rounded {{ request()->routeIs('user.*') ? 'text-emerald-300' : 'text-emerald-400 group-hover:text-emerald-200' }} transition-colors text-2xl">group</span>
                         <span>Manajemen User</span>
                     </a>
                 @endif
@@ -150,11 +122,7 @@
                     @csrf
                     <button type="submit"
                         class="group w-full flex items-center gap-3.5 px-4 py-3 text-sm font-medium rounded-xl text-emerald-100 hover:text-red-100 transition-all duration-200 ease-in-out">
-                        <svg class="h-5 w-5 text-emerald-400 group-hover:text-red-300 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                            <path d="M16 17l5-5-5-5" />
-                            <path d="M21 12H9" />
-                        </svg>
+                        <span class="material-symbols-rounded text-emerald-400 group-hover:text-red-300 transition-colors text-2xl">logout</span>
                         <span>Logout</span>
                     </button>
                 </form>

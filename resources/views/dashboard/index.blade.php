@@ -11,7 +11,7 @@
         <div
             class="text-sm text-gray-500 bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm flex items-center gap-2 w-fit">
             <span class="material-symbols-rounded text-gray-400 text-lg">calendar_today</span>
-            {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
+            {{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd, D MMMM YYYY') }}
         </div>
     </div>
 
@@ -79,44 +79,32 @@
 
     @php
         // Default values (fallback)
-        $c1Icon = 'group';
-        $c1Color = 'blue';
-        $c2Icon = 'assignment';
-        $c2Color = 'emerald';
-        $c3Icon = 'home_work';
-        $c3Color = 'green';
+        $c1Icon = 'group'; $c1Color = 'gray';
+        $c2Icon = 'assignment'; $c2Color = 'gray';
+        $c3Icon = 'home_work'; $c3Color = 'gray';
 
         if (($dashboardRole ?? null) === 'admin') {
             // Card 1: Total Panen
-            $c1Icon = 'agriculture';
-            $c1Color = 'amber';
+            $c1Icon = 'agriculture'; $c1Color = 'gray';
             // Card 2: Jumlah Guru
-            $c2Icon = 'school';
-            $c2Color = 'blue';
+            $c2Icon = 'school'; $c2Color = 'gray';
             // Card 3: Jumlah Siswa
-            $c3Icon = 'groups';
-            $c3Color = 'indigo';
+            $c3Icon = 'groups'; $c3Color = 'gray';
         } elseif (($dashboardRole ?? null) === 'guru') {
             // Card 1: Total Panen Siswa
-            $c1Icon = 'agriculture';
-            $c1Color = 'amber';
+            $c1Icon = 'agriculture'; $c1Color = 'gray';
             // Card 2: Jumlah Siswa
-            $c2Icon = 'groups';
-            $c2Color = 'indigo';
+            $c2Icon = 'groups'; $c2Color = 'gray';
             // Card 3: Aktivitas Siswa
-            $c3Icon = 'assignment';
-            $c3Color = 'emerald';
+            $c3Icon = 'assignment'; $c3Color = 'gray';
         } else {
             // Siswa / Default
             // Card 1: Panen Saya
-            $c1Icon = 'agriculture';
-            $c1Color = 'amber';
+            $c1Icon = 'agriculture'; $c1Color = 'gray';
             // Card 2: Aktivitas Saya
-            $c2Icon = 'assignment';
-            $c2Color = 'emerald';
+            $c2Icon = 'assignment'; $c2Color = 'gray';
             // Card 3: Greenhouse
-            $c3Icon = 'home_work';
-            $c3Color = 'green';
+            $c3Icon = 'home_work'; $c3Color = 'gray';
         }
     @endphp
 
@@ -129,8 +117,7 @@
                         {{ $card1Label ?? 'Card 1' }}</div>
                     <div class="text-3xl font-bold text-gray-900 tracking-tight">{{ $card1Value ?? 0 }}</div>
                 </div>
-                <div
-                    class="h-12 w-12 rounded-xl bg-{{ $c1Color }}-100 text-{{ $c1Color }}-600 flex items-center justify-center shadow-sm">
+                <div class="h-12 w-12 rounded-xl bg-{{ $c1Color }}-100 text-black flex items-center justify-center shadow-sm">
                     <span class="material-symbols-rounded text-2xl">{{ $c1Icon }}</span>
                 </div>
             </div>
@@ -144,8 +131,7 @@
                         {{ $card2Label ?? 'Card 2' }}</div>
                     <div class="text-3xl font-bold text-gray-900 tracking-tight">{{ $card2Value ?? 0 }}</div>
                 </div>
-                <div
-                    class="h-12 w-12 rounded-xl bg-{{ $c2Color }}-100 text-{{ $c2Color }}-600 flex items-center justify-center shadow-sm">
+                <div class="h-12 w-12 rounded-xl bg-{{ $c2Color }}-100 text-black flex items-center justify-center shadow-sm">
                     <span class="material-symbols-rounded text-2xl">{{ $c2Icon }}</span>
                 </div>
             </div>
@@ -159,8 +145,7 @@
                         {{ $card3Label ?? 'Card 3' }}</div>
                     <div class="text-3xl font-bold text-gray-900 tracking-tight">{{ $card3Value ?? 0 }}</div>
                 </div>
-                <div
-                    class="h-12 w-12 rounded-xl bg-{{ $c3Color }}-100 text-{{ $c3Color }}-600 flex items-center justify-center shadow-sm">
+                <div class="h-12 w-12 rounded-xl bg-{{ $c3Color }}-100 text-black flex items-center justify-center shadow-sm">
                     <span class="material-symbols-rounded text-2xl">{{ $c3Icon }}</span>
                 </div>
             </div>
@@ -171,8 +156,9 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <!-- Total Tanaman -->
             <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-5 flex items-center gap-4">
-                <div class="h-12 w-12 rounded-xl bg-lime-100 text-lime-600 flex items-center justify-center flex-shrink-0">
-                    <span class="material-symbols-rounded text-2xl">potted_plant</span>
+                <div class="h-12 w-12 rounded-xl bg-gray-100 text-black flex items-center justify-center flex-shrink-0 shadow-sm">
+                    <span class="material-symbols-rounded text-2xl">psychiatry
+</span>
                 </div>
                 <div>
                     <div class="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Tanaman</div>
@@ -182,8 +168,8 @@
 
             <!-- Total Greenhouse -->
             <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-5 flex items-center gap-4">
-                <div class="h-12 w-12 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center flex-shrink-0">
-                    <span class="material-symbols-rounded text-2xl">store</span>
+                <div class="h-12 w-12 rounded-xl bg-gray-100 text-black flex items-center justify-center flex-shrink-0 shadow-sm">
+                    <span class="material-symbols-rounded text-2xl">garage_home</span>
                 </div>
                 <div>
                     <div class="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Greenhouse</div>
@@ -193,9 +179,8 @@
 
             <!-- Jenis Aktivitas -->
             <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-5 flex items-center gap-4">
-                <div
-                    class="h-12 w-12 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center flex-shrink-0">
-                    <span class="material-symbols-rounded text-2xl">category</span>
+                <div class="h-12 w-12 rounded-xl bg-gray-100 text-black flex items-center justify-center flex-shrink-0 shadow-sm">
+                    <span class="material-symbols-rounded text-2xl">list</span>
                 </div>
                 <div>
                     <div class="text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Aktivitas</div>
@@ -205,7 +190,7 @@
 
             <!-- Total Aktivitas -->
             <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-5 flex items-center gap-4">
-                <div class="h-12 w-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0">
+                <div class="h-12 w-12 rounded-xl bg-gray-100 text-black flex items-center justify-center flex-shrink-0 shadow-sm">
                     <span class="material-symbols-rounded text-2xl">history</span>
                 </div>
                 <div>
@@ -240,11 +225,9 @@
                     @else
                         <div class="space-y-4">
                             @foreach ($latestTanaman as $tanaman)
-                                <div
-                                    class="flex items-start gap-4 p-4 rounded-2xl border border-gray-100 bg-white shadow-sm">
-                                    <div
-                                        class="w-12 h-12 rounded-xl bg-lime-50 flex items-center justify-center flex-shrink-0 text-lime-600 border border-lime-100">
-                                        <span class="material-symbols-rounded text-2xl">local_florist</span>
+                                <div class="flex items-start gap-4 p-4 rounded-2xl border border-gray-100 bg-white shadow-sm">
+                                    <div class="w-12 h-12 rounded-xl bg-lime-50 flex items-center justify-center flex-shrink-0 text-lime-600 border border-lime-100">
+                                        <span class="material-symbols-rounded text-2xl">potted_plant</span>
                                     </div>
                                     <div class="flex-1 min-w-0 pt-1">
                                         <p class="text-sm font-bold text-gray-900 truncate">{{ $tanaman->nama_tanaman }}
