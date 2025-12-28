@@ -70,6 +70,16 @@
                     </div>
                 </div>
             </div>
+            <div class="sm:w-48">
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Dari Tanggal</label>
+                <input id="aktivitasTanggalDari" name="tanggal_dari" type="date"
+                    class="w-full h-11 px-4 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all duration-200 shadow-sm">
+            </div>
+            <div class="sm:w-48">
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Sampai Tanggal</label>
+                <input id="aktivitasTanggalSampai" name="tanggal_sampai" type="date"
+                    class="w-full h-11 px-4 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all duration-200 shadow-sm">
+            </div>
         </div>
     </div>
 
