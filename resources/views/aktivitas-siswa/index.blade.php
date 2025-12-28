@@ -3,11 +3,16 @@
 @section('title', 'Monitoring Aktivitas Siswa')
 
 @section('content')
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex justify-between items-center mb-6 gap-3">
         <div>
             <h1 class="text-2xl font-semibold tracking-tight text-gray-800">Monitoring Aktivitas Siswa</h1>
             <p class="text-sm text-gray-500 mt-1">Halaman monitoring (read-only) untuk guru/admin.</p>
         </div>
+
+        <a id="printPdfBtn" href="{{ route('monitoring.aktivitas-siswa.pdf') }}"
+            class="inline-flex items-center rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700">
+            Print PDF
+        </a>
     </div>
 
     <!-- Search and Filter -->
@@ -98,6 +103,7 @@
             const greenhouse = document.getElementById('aktivitasGreenhouse');
             const jenis = document.getElementById('aktivitasJenis');
             const tbody = document.getElementById('aktivitasSiswaTbody');
+            const printBtn = document.getElementById('printPdfBtn');
             if (!input || !greenhouse || !jenis || !tbody) return;
 
             let timer = null;
@@ -106,6 +112,10 @@
                 if (input.value.trim() !== '') params.set('q', input.value.trim());
                 if (greenhouse.value !== '') params.set('greenhouse_id', greenhouse.value);
                 if (jenis.value !== '') params.set('jenis_aktivitas_id', jenis.value);
+
+                if (printBtn) {
+                    printBtn.href = @json(route('monitoring.aktivitas-siswa.pdf')) + (params.toString() ? ('?' + params.toString()) : '');
+                }
 
                 const res = await fetch(@json(route('monitoring.aktivitas-siswa.search')) + '?' + params.toString(), {
                     headers: {
@@ -118,6 +128,17 @@
                 const data = await res.json();
                 tbody.innerHTML = data.html;
             }
+
+            // set initial PDF href
+            (function syncPdfHref() {
+                const params = new URLSearchParams();
+                if (input.value.trim() !== '') params.set('q', input.value.trim());
+                if (greenhouse.value !== '') params.set('greenhouse_id', greenhouse.value);
+                if (jenis.value !== '') params.set('jenis_aktivitas_id', jenis.value);
+                if (printBtn) {
+                    printBtn.href = @json(route('monitoring.aktivitas-siswa.pdf')) + (params.toString() ? ('?' + params.toString()) : '');
+                }
+            })();
 
             input.addEventListener('input', function() {
                 clearTimeout(timer);
