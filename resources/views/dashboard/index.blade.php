@@ -8,7 +8,8 @@
             <h1 class="text-2xl font-bold tracking-tight text-gray-900">Dashboard</h1>
             <p class="text-sm text-gray-500 mt-1">Ringkasan aktivitas dan status terkini.</p>
         </div>
-        <div class="text-sm text-gray-500 bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm flex items-center gap-2 w-fit">
+        <div
+            class="text-sm text-gray-500 bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm flex items-center gap-2 w-fit">
             <span class="material-symbols-rounded text-gray-400 text-lg">calendar_today</span>
             {{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd, D MMMM YYYY') }}
         </div>
@@ -37,8 +38,10 @@
                             </span>
                         </div>
                         <div class="flex items-baseline gap-3">
-                            <h2 class="text-4xl font-bold text-gray-900 tracking-tight">{{ round($weatherCurrent['temp']) }}°C</h2>
-                            <span class="text-lg text-gray-600 font-medium capitalize px-3 py-1 bg-gray-100 rounded-full text-sm">
+                            <h2 class="text-4xl font-bold text-gray-900 tracking-tight">
+                                {{ round($weatherCurrent['temp']) }}°C</h2>
+                            <span
+                                class="text-lg text-gray-600 font-medium capitalize px-3 py-1 bg-gray-100 rounded-full text-sm">
                                 {{ $weatherCurrent['weather_description'] ?? ($weatherCurrent['weather_main'] ?? '-') }}
                             </span>
                         </div>
@@ -48,22 +51,26 @@
                 <!-- Details Grid -->
                 <div class="grid grid-cols-3 gap-8 w-full md:w-auto bg-gray-50/50 p-4 rounded-xl border border-gray-100">
                     <div class="text-center">
-                        <div class="flex items-center justify-center gap-1 text-xs text-gray-500 mb-1 uppercase tracking-wider">
+                        <div
+                            class="flex items-center justify-center gap-1 text-xs text-gray-500 mb-1 uppercase tracking-wider">
                             <span class="material-symbols-rounded text-base">thermostat</span> Terasa
                         </div>
                         <div class="font-bold text-gray-900 text-lg">{{ round($weatherCurrent['feels_like'] ?? 0) }}°</div>
                     </div>
                     <div class="text-center border-l border-gray-200 pl-8">
-                        <div class="flex items-center justify-center gap-1 text-xs text-gray-500 mb-1 uppercase tracking-wider">
+                        <div
+                            class="flex items-center justify-center gap-1 text-xs text-gray-500 mb-1 uppercase tracking-wider">
                             <span class="material-symbols-rounded text-base">humidity_percentage</span> Lembab
                         </div>
                         <div class="font-bold text-gray-900 text-lg">{{ $weatherCurrent['humidity'] ?? 0 }}%</div>
                     </div>
                     <div class="text-center border-l border-gray-200 pl-8">
-                        <div class="flex items-center justify-center gap-1 text-xs text-gray-500 mb-1 uppercase tracking-wider">
+                        <div
+                            class="flex items-center justify-center gap-1 text-xs text-gray-500 mb-1 uppercase tracking-wider">
                             <span class="material-symbols-rounded text-base">air</span> Angin
                         </div>
-                        <div class="font-bold text-gray-900 text-lg">{{ round($weatherCurrent['wind_speed'] ?? 0, 1) }} <span class="text-xs font-normal text-gray-500">m/s</span></div>
+                        <div class="font-bold text-gray-900 text-lg">{{ round($weatherCurrent['wind_speed'] ?? 0, 1) }}
+                            <span class="text-xs font-normal text-gray-500">m/s</span></div>
                     </div>
                 </div>
             </div>
@@ -106,7 +113,8 @@
         <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-6 relative overflow-hidden">
             <div class="flex items-start justify-between relative z-10">
                 <div>
-                    <div class="text-sm font-medium text-gray-500 tracking-wide uppercase mb-1">{{ $card1Label ?? 'Card 1' }}</div>
+                    <div class="text-sm font-medium text-gray-500 tracking-wide uppercase mb-1">
+                        {{ $card1Label ?? 'Card 1' }}</div>
                     <div class="text-3xl font-bold text-gray-900 tracking-tight">{{ $card1Value ?? 0 }}</div>
                 </div>
                 <div class="h-12 w-12 rounded-xl bg-{{ $c1Color }}-100 text-black flex items-center justify-center shadow-sm">
@@ -119,7 +127,8 @@
         <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-6 relative overflow-hidden">
             <div class="flex items-start justify-between relative z-10">
                 <div>
-                    <div class="text-sm font-medium text-gray-500 tracking-wide uppercase mb-1">{{ $card2Label ?? 'Card 2' }}</div>
+                    <div class="text-sm font-medium text-gray-500 tracking-wide uppercase mb-1">
+                        {{ $card2Label ?? 'Card 2' }}</div>
                     <div class="text-3xl font-bold text-gray-900 tracking-tight">{{ $card2Value ?? 0 }}</div>
                 </div>
                 <div class="h-12 w-12 rounded-xl bg-{{ $c2Color }}-100 text-black flex items-center justify-center shadow-sm">
@@ -132,7 +141,8 @@
         <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-6 relative overflow-hidden">
             <div class="flex items-start justify-between relative z-10">
                 <div>
-                    <div class="text-sm font-medium text-gray-500 tracking-wide uppercase mb-1">{{ $card3Label ?? 'Card 3' }}</div>
+                    <div class="text-sm font-medium text-gray-500 tracking-wide uppercase mb-1">
+                        {{ $card3Label ?? 'Card 3' }}</div>
                     <div class="text-3xl font-bold text-gray-900 tracking-tight">{{ $card3Value ?? 0 }}</div>
                 </div>
                 <div class="h-12 w-12 rounded-xl bg-{{ $c3Color }}-100 text-black flex items-center justify-center shadow-sm">
@@ -220,13 +230,16 @@
                                         <span class="material-symbols-rounded text-2xl">potted_plant</span>
                                     </div>
                                     <div class="flex-1 min-w-0 pt-1">
-                                        <p class="text-sm font-bold text-gray-900 truncate">{{ $tanaman->nama_tanaman }}</p>
+                                        <p class="text-sm font-bold text-gray-900 truncate">{{ $tanaman->nama_tanaman }}
+                                        </p>
                                         <p class="text-xs text-gray-500 truncate mb-2">{{ $tanaman->varietas }}</p>
                                         <div class="flex items-center gap-2">
-                                            <span class="text-[10px] px-2 py-1 bg-gray-50 text-gray-600 rounded-md border border-gray-200 font-medium">
+                                            <span
+                                                class="text-[10px] px-2 py-1 bg-gray-50 text-gray-600 rounded-md border border-gray-200 font-medium">
                                                 {{ $tanaman->greenhouse?->nama_greenhouse ?? '-' }}
                                             </span>
-                                            <span class="text-[10px] text-gray-400">{{ $tanaman->created_at?->format('d M Y') ?? '-' }}</span>
+                                            <span
+                                                class="text-[10px] text-gray-400">{{ $tanaman->created_at?->format('d M Y') ?? '-' }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -249,19 +262,23 @@
                     @else
                         <div class="space-y-4">
                             @foreach ($latestUsers as $u)
-                                <div class="flex items-start gap-4 p-4 rounded-2xl border border-gray-100 bg-white shadow-sm">
-                                    <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0 text-blue-600 border border-blue-100">
+                                <div
+                                    class="flex items-start gap-4 p-4 rounded-2xl border border-gray-100 bg-white shadow-sm">
+                                    <div
+                                        class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0 text-blue-600 border border-blue-100">
                                         <span class="material-symbols-rounded text-2xl">person</span>
                                     </div>
                                     <div class="flex-1 min-w-0 pt-1">
                                         <p class="text-sm font-bold text-gray-900 truncate">{{ $u->name }}</p>
                                         <p class="text-xs text-gray-500 truncate mb-2">{{ $u->email }}</p>
                                         <div class="flex items-center gap-2">
-                                            <span class="px-2 py-1 text-[10px] font-bold uppercase tracking-wide rounded-md border
+                                            <span
+                                                class="px-2 py-1 text-[10px] font-bold uppercase tracking-wide rounded-md border
                                                 {{ $u->role === 'admin' ? 'bg-purple-50 text-purple-700 border-purple-100' : ($u->role === 'guru' ? 'bg-blue-50 text-blue-700 border-blue-100' : 'bg-gray-50 text-gray-700 border-gray-100') }}">
                                                 {{ $u->role }}
                                             </span>
-                                            <span class="text-[10px] text-gray-400">{{ $u->created_at?->format('d M Y') ?? '-' }}</span>
+                                            <span
+                                                class="text-[10px] text-gray-400">{{ $u->created_at?->format('d M Y') ?? '-' }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -284,16 +301,21 @@
                     @else
                         <div class="space-y-4">
                             @foreach ($latestAktivitas as $a)
-                                <div class="flex items-start gap-4 p-4 rounded-2xl border border-gray-100 bg-white shadow-sm">
-                                    <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center flex-shrink-0 text-emerald-600 border border-emerald-100">
+                                <div
+                                    class="flex items-start gap-4 p-4 rounded-2xl border border-gray-100 bg-white shadow-sm">
+                                    <div
+                                        class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center flex-shrink-0 text-emerald-600 border border-emerald-100">
                                         <span class="material-symbols-rounded text-2xl">task_alt</span>
                                     </div>
                                     <div class="flex-1 min-w-0 pt-1">
-                                        <p class="text-sm font-bold text-gray-900 truncate">{{ $a->jenisAktivitas?->nama_aktivitas ?? 'Aktivitas' }}</p>
+                                        <p class="text-sm font-bold text-gray-900 truncate">
+                                            {{ $a->jenisAktivitas?->nama_aktivitas ?? 'Aktivitas' }}</p>
                                         <p class="text-xs text-gray-500 line-clamp-1 mb-2">{{ $a->deskripsi ?? '-' }}</p>
                                         <div class="flex items-center gap-2">
-                                            <span class="text-[10px] text-gray-500 font-medium bg-gray-50 px-2 py-1 rounded-md border border-gray-200">{{ $a->user?->name ?? '-' }}</span>
-                                            <span class="text-[10px] text-gray-400">{{ \Carbon\Carbon::parse($a->tanggal)->format('d M Y') }}</span>
+                                            <span
+                                                class="text-[10px] text-gray-500 font-medium bg-gray-50 px-2 py-1 rounded-md border border-gray-200">{{ $a->user?->name ?? '-' }}</span>
+                                            <span
+                                                class="text-[10px] text-gray-400">{{ $a->tanggal?->format('d M Y') ?? '-' }}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -321,25 +343,30 @@
                         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm h-full flex flex-col">
                             <div class="flex items-start justify-between mb-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 border border-blue-100">
+                                    <div
+                                        class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 border border-blue-100">
                                         <span class="material-symbols-rounded text-xl">person</span>
                                     </div>
                                     <div>
                                         <p class="text-sm font-bold text-gray-900">{{ $a->user?->name ?? '-' }}</p>
-                                        <p class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($a->tanggal)->format('d M Y') }}</p>
+                                        <p class="text-xs text-gray-500">{{ $a->tanggal?->format('d M Y') ?? '-' }}</p>
                                     </div>
                                 </div>
-                                <span class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] rounded-lg border border-gray-200 font-semibold tracking-wide uppercase">
+                                <span
+                                    class="px-2.5 py-1 bg-gray-50 text-gray-600 text-[10px] rounded-lg border border-gray-200 font-semibold tracking-wide uppercase">
                                     {{ $a->jenisAktivitas?->nama_aktivitas ?? '-' }}
                                 </span>
                             </div>
                             <p class="text-sm text-gray-600 mb-4 line-clamp-2 flex-grow">{{ $a->deskripsi ?? '-' }}</p>
-                            <div class="flex items-center gap-3 text-xs text-gray-500 pt-4 border-t border-gray-100 mt-auto">
-                                <span class="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">
+                            <div
+                                class="flex items-center gap-3 text-xs text-gray-500 pt-4 border-t border-gray-100 mt-auto">
+                                <span
+                                    class="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">
                                     <span class="material-symbols-rounded text-[14px] text-gray-400">home_work</span>
                                     {{ $a->greenhouse?->nama_greenhouse ?? '-' }}
                                 </span>
-                                <span class="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">
+                                <span
+                                    class="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">
                                     <span class="material-symbols-rounded text-[14px] text-gray-400">potted_plant</span>
                                     {{ $a->tanaman?->nama_tanaman ?? '-' }}
                                 </span>
@@ -367,22 +394,27 @@
                         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm h-full flex flex-col">
                             <div class="flex items-start justify-between mb-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100">
+                                    <div
+                                        class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100">
                                         <span class="material-symbols-rounded text-xl">task_alt</span>
                                     </div>
                                     <div>
-                                        <p class="text-sm font-bold text-gray-900">{{ $a->jenisAktivitas?->nama_aktivitas ?? '-' }}</p>
-                                        <p class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($a->tanggal)->format('d M Y') }}</p>
+                                        <p class="text-sm font-bold text-gray-900">
+                                            {{ $a->jenisAktivitas?->nama_aktivitas ?? '-' }}</p>
+                                        <p class="text-xs text-gray-500">{{ $a->tanggal?->format('d M Y') ?? '-' }}</p>
                                     </div>
                                 </div>
                             </div>
                             <p class="text-sm text-gray-600 mb-4 line-clamp-2 flex-grow">{{ $a->deskripsi ?? '-' }}</p>
-                            <div class="flex items-center gap-3 text-xs text-gray-500 pt-4 border-t border-gray-100 mt-auto">
-                                <span class="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">
+                            <div
+                                class="flex items-center gap-3 text-xs text-gray-500 pt-4 border-t border-gray-100 mt-auto">
+                                <span
+                                    class="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">
                                     <span class="material-symbols-rounded text-[14px] text-gray-400">home_work</span>
                                     {{ $a->greenhouse?->nama_greenhouse ?? '-' }}
                                 </span>
-                                <span class="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">
+                                <span
+                                    class="flex items-center gap-1.5 bg-gray-50 px-2 py-1 rounded-md border border-gray-100">
                                     <span class="material-symbols-rounded text-[14px] text-gray-400">potted_plant</span>
                                     {{ $a->tanaman?->nama_tanaman ?? '-' }}
                                 </span>
