@@ -35,8 +35,8 @@
 
                 @if(optional($aktivitas->jenisAktivitas)->is_panen)
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah Panen</label>
-                        <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">{{ $aktivitas->jumlah_panen ?? '-' }} {{ $aktivitas->satuan ?? '' }}</div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah Panen (kg)</label>
+                        <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">{{ $aktivitas->jumlah_panen ?? '-' }} kg</div>
                     </div>
                 @endif
             </div>
@@ -44,7 +44,7 @@
             <div class="space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
-                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg min-h-[80px] whitespace-pre-line">{!! nl2br(e($aktivitas->deskripsi)) !!}</div>
+                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg min-h-20 whitespace-pre-line">{!! nl2br(e($aktivitas->deskripsi)) !!}</div>
                 </div>
 
                 @if($aktivitas->foto)

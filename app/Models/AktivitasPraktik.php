@@ -24,6 +24,11 @@ class AktivitasPraktik extends Model
         'satuan',
     ];
 
+    protected $casts = [
+        'tanggal' => 'date',
+        'jumlah_panen' => 'decimal:2',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);

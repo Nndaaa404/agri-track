@@ -79,9 +79,14 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Satuan</label>
-                    <input type="text" name="satuan" value="{{ old('satuan') }}"
-                        class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60"
-                        placeholder="kg, liter, dll">
+                    <select name="satuan"
+                        class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
+                        <option value="">-- Pilih Satuan --</option>
+                        <option value="kg" {{ old('satuan') === 'kg' ? 'selected' : '' }}>kg</option>
+                        <option value="ons" {{ old('satuan') === 'ons' ? 'selected' : '' }}>ons</option>
+                        <option value="g" {{ old('satuan') === 'g' ? 'selected' : '' }}>g</option>
+                    </select>
+                    <p class="mt-1 text-xs text-gray-500">Nilai akan dikonversi dan disimpan dalam kg agar bisa ditotal.</p>
                 </div>
             </div>
 
@@ -139,7 +144,7 @@
             } else {
                 panenWrapper.style.display = 'none';
                 document.querySelector('input[name="jumlah_panen"]').value = '';
-                document.querySelector('input[name="satuan"]').value = '';
+                document.querySelector('select[name="satuan"]').value = '';
             }
         }
 
