@@ -6,26 +6,11 @@ use App\Models\AktivitasPraktik;
 use App\Models\Greenhouse;
 use App\Models\JenisAktivitas;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class MonitoringAktivitasSiswaController extends Controller
 {
-    public function index()
-    {
-        $aktivitas = AktivitasPraktik::query()
-            ->with(['user', 'jenisAktivitas', 'greenhouse', 'tanaman'])
-            ->whereHas('user', function ($query) {
-                $query->where('role', 'siswa');
-            })
-            ->orderByDesc('tanggal')
-            ->get();
-
-        $greenhouses = Greenhouse::orderBy('nama_greenhouse')->get();
-        $jenisAktivitas = JenisAktivitas::orderBy('nama_aktivitas')->get();
-
-        return view('aktivitas-siswa.index', compact('aktivitas', 'greenhouses', 'jenisAktivitas'));
-    }
-
-    public function search(Request $request)
+    private function buildQuery(Request $request)
     {
         $term = trim((string) $request->query('q', ''));
         $greenhouseId = $request->query('greenhouse_id');
@@ -65,7 +50,28 @@ class MonitoringAktivitasSiswaController extends Controller
             $query->where('jenis_aktivitas_id', (int) $jenisAktivitasId);
         }
 
-        $aktivitas = $query->get();
+        return $query;
+    }
+
+    public function index()
+    {
+        $aktivitas = AktivitasPraktik::query()
+            ->with(['user', 'jenisAktivitas', 'greenhouse', 'tanaman'])
+            ->whereHas('user', function ($query) {
+                $query->where('role', 'siswa');
+            })
+            ->orderByDesc('tanggal')
+            ->get();
+
+        $greenhouses = Greenhouse::orderBy('nama_greenhouse')->get();
+        $jenisAktivitas = JenisAktivitas::orderBy('nama_aktivitas')->get();
+
+        return view('aktivitas-siswa.index', compact('aktivitas', 'greenhouses', 'jenisAktivitas'));
+    }
+
+    public function search(Request $request)
+    {
+        $aktivitas = $this->buildQuery($request)->get();
 
         return response()->json([
             'html' => view('aktivitas-siswa.partials.rows', compact('aktivitas'))->render(),
@@ -81,5 +87,26 @@ class MonitoringAktivitasSiswaController extends Controller
         }
 
         return view('aktivitas-siswa.show', compact('aktivitas'));
+    }
+
+    public function pdf(Request $request)
+    {
+        $aktivitas = $this->buildQuery($request)->get();
+
+        $filters = [
+            'q' => trim((string) $request->query('q', '')),
+            'greenhouse_id' => $request->query('greenhouse_id'),
+            'jenis_aktivitas_id' => $request->query('jenis_aktivitas_id'),
+        ];
+
+        $generatedAt = now();
+
+        $pdf = Pdf::loadView('pdf.monitoring-aktivitas-siswa', [
+            'aktivitas' => $aktivitas,
+            'filters' => $filters,
+            'generatedAt' => $generatedAt,
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('report-monitoring-aktivitas-siswa-' . $generatedAt->format('Ymd-His') . '.pdf');
     }
 }
