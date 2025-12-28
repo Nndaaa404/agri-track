@@ -30,8 +30,8 @@
                     <span class="text-white font-bold text-lg">AG</span>
                 </div>
                 <div class="flex flex-col">
-                    <span class="text-lg font-bold tracking-tight text-white">Greenhouse</span>
-                    <span class="text-xs font-medium text-emerald-300/90 tracking-wider uppercase">AgriTrack System</span>
+                    <span class="text-lg font-bold tracking-tight text-white">AGRI TRACK</span>
+                    <span class="text-xs font-medium text-emerald-300/90 tracking-wider uppercase">Aktivitas Praktik Siswa</span>
                 </div>
             </div>
 
