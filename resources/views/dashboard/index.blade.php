@@ -10,23 +10,26 @@
             <div class="flex flex-col md:flex-row items-center justify-between gap-6">
                 <!-- Main Info -->
                 <div class="flex items-center gap-4">
-                    @if(isset($weatherCurrent['icon']))
+                    @if (isset($weatherCurrent['icon']))
                         <div class="bg-blue-50 rounded-lg p-2 border border-blue-100">
                             <img src="https://openweathermap.org/img/wn/{{ $weatherCurrent['icon'] }}@2x.png"
-                                 alt="{{ $weatherCurrent['weather_description'] }}"
-                                 class="w-12 h-12">
+                                alt="{{ $weatherCurrent['weather_description'] }}" class="w-12 h-12">
                         </div>
                     @endif
                     <div>
-                        <div class="text-xs font-medium text-gray-500 tracking-wide uppercase mb-1">Status Cuaca Terkini</div>
+                        <div class="text-xs font-medium text-gray-500 tracking-wide uppercase mb-1">Status Cuaca Terkini
+                        </div>
                         <div class="flex items-baseline gap-2">
                             <h2 class="text-3xl font-semibold text-gray-900">{{ round($weatherCurrent['temp']) }}°C</h2>
-                            <span class="text-lg text-gray-600 capitalize">{{ $weatherCurrent['weather_description'] ?? ($weatherCurrent['weather_main'] ?? '-') }}</span>
+                            <span
+                                class="text-lg text-gray-600 capitalize">{{ $weatherCurrent['weather_description'] ?? ($weatherCurrent['weather_main'] ?? '-') }}</span>
                         </div>
                         <div class="flex items-center gap-1 text-gray-500 mt-1">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                             <span class="text-sm">
                                 {{ $weatherCurrent['name'] ?? '-' }}
@@ -48,7 +51,8 @@
                     </div>
                     <div class="text-center border-l border-gray-200 pl-8">
                         <div class="text-xs text-gray-500 mb-1 uppercase tracking-wider">Angin</div>
-                        <div class="font-semibold text-gray-900">{{ round($weatherCurrent['wind_speed'] ?? 0, 1) }} <span class="text-xs font-normal text-gray-500">m/s</span></div>
+                        <div class="font-semibold text-gray-900">{{ round($weatherCurrent['wind_speed'] ?? 0, 1) }} <span
+                                class="text-xs font-normal text-gray-500">m/s</span></div>
                     </div>
                 </div>
             </div>
@@ -60,7 +64,8 @@
             <div class="absolute -right-4 -top-4 h-20 w-20 bg-blue-100/50 rounded-full"></div>
             <div class="flex items-start justify-between relative z-10">
                 <div class="flex-1">
-                    <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">{{ $card1Label ?? 'Jumlah User' }}</div>
+                    <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">
+                        {{ $card1Label ?? 'Jumlah User' }}</div>
                     <div class="mt-3 text-3xl font-semibold text-gray-900">{{ $card1Value ?? 0 }}</div>
                 </div>
                 <div
@@ -80,7 +85,8 @@
             <div class="absolute -right-4 -top-4 h-20 w-20 bg-emerald-100/50 rounded-full"></div>
             <div class="flex items-start justify-between relative z-10">
                 <div class="flex-1">
-                    <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">{{ $card2Label ?? 'Jumlah Aktivitas' }}</div>
+                    <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">
+                        {{ $card2Label ?? 'Jumlah Aktivitas' }}</div>
                     <div class="mt-3 text-3xl font-semibold text-gray-900">{{ $card2Value ?? 0 }}</div>
                 </div>
                 <div
@@ -102,7 +108,8 @@
             <div class="absolute -right-4 -top-4 h-20 w-20 bg-green-100/50 rounded-full"></div>
             <div class="flex items-start justify-between relative z-10">
                 <div class="flex-1">
-                    <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">{{ $card3Label ?? 'Greenhouse' }}</div>
+                    <div class="text-xs font-medium text-gray-500 tracking-wide uppercase">
+                        {{ $card3Label ?? 'Greenhouse' }}</div>
                     <div class="mt-3 text-3xl font-semibold text-gray-900">{{ $card3Value ?? 0 }}</div>
                 </div>
                 <div
@@ -118,15 +125,15 @@
     </div>
 
     <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-        @if(($dashboardRole ?? null) === 'admin')
+        @if (($dashboardRole ?? null) === 'admin')
             <h2 class="text-base font-semibold text-gray-800 mb-4">Ringkasan Admin</h2>
 
             <h3>Tanaman Terbaru</h3>
-            @if(($latestTanaman ?? collect())->isEmpty())
+            @if (($latestTanaman ?? collect())->isEmpty())
                 <p>Belum ada tanaman.</p>
             @else
                 <ul>
-                    @foreach($latestTanaman as $tanaman)
+                    @foreach ($latestTanaman as $tanaman)
                         <li>
                             {{ $tanaman->nama_tanaman }}
                             ({{ $tanaman->varietas }})
@@ -138,11 +145,11 @@
             @endif
 
             <h3>User Terbaru</h3>
-            @if(($latestUsers ?? collect())->isEmpty())
+            @if (($latestUsers ?? collect())->isEmpty())
                 <p>Belum ada user.</p>
             @else
                 <ul>
-                    @foreach($latestUsers as $u)
+                    @foreach ($latestUsers as $u)
                         <li>
                             {{ $u->name }} - {{ $u->email }}
                             (role: {{ $u->role }})
@@ -153,11 +160,11 @@
             @endif
 
             <h3>Aktivitas Terbaru</h3>
-            @if(($latestAktivitas ?? collect())->isEmpty())
+            @if (($latestAktivitas ?? collect())->isEmpty())
                 <p>Belum ada aktivitas.</p>
             @else
                 <ul>
-                    @foreach($latestAktivitas as $a)
+                    @foreach ($latestAktivitas as $a)
                         <li>
                             {{ $a->tanggal }}
                             - {{ $a->user?->name ?? '-' }}
@@ -172,11 +179,11 @@
         @elseif(($dashboardRole ?? null) === 'guru')
             <h2 class="text-base font-semibold text-gray-800 mb-4">Aktivitas Siswa Terbaru</h2>
 
-            @if(($latestAktivitas ?? collect())->isEmpty())
+            @if (($latestAktivitas ?? collect())->isEmpty())
                 <p>Belum ada aktivitas siswa.</p>
             @else
                 <ul>
-                    @foreach($latestAktivitas as $a)
+                    @foreach ($latestAktivitas as $a)
                         <li>
                             {{ $a->tanggal }}
                             - {{ $a->user?->name ?? '-' }}
@@ -191,11 +198,11 @@
         @else
             <h2 class="text-base font-semibold text-gray-800 mb-4">Aktivitas Saya Terbaru</h2>
 
-            @if(($latestAktivitas ?? collect())->isEmpty())
+            @if (($latestAktivitas ?? collect())->isEmpty())
                 <p>Belum ada aktivitas.</p>
             @else
                 <ul>
-                    @foreach($latestAktivitas as $a)
+                    @foreach ($latestAktivitas as $a)
                         <li>
                             {{ $a->tanggal }}
                             - {{ $a->jenisAktivitas?->nama_aktivitas ?? '-' }}

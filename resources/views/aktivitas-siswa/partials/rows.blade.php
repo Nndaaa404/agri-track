@@ -7,7 +7,7 @@
         <td class="px-6 py-4 text-sm text-gray-900">{{ optional($a->tanaman)->nama_tanaman ?? '-' }}</td>
         <td class="px-6 py-4 text-sm text-gray-900">
             @if (optional($a->jenisAktivitas)->is_panen && $a->jumlah_panen !== null)
-                {{ $a->jumlah_panen }} {{ $a->satuan }}
+                {{ $a->jumlah_panen }} kg
             @else
                 -
             @endif

@@ -94,13 +94,35 @@ class AktivitasPraktikController extends Controller
 
         if ($jenis && $jenis->is_panen) {
             $rules['jumlah_panen'] = 'required|numeric';
-            $rules['satuan'] = 'required|string';
+            $rules['satuan'] = 'required|in:kg,ons,g';
         } else {
             $rules['jumlah_panen'] = 'nullable|numeric';
-            $rules['satuan'] = 'nullable|string';
+            $rules['satuan'] = 'nullable|in:kg,ons,g';
         }
 
         $data = $request->validate($rules);
+
+        if ($jenis && $jenis->is_panen) {
+            $jumlahPanen = (float) $data['jumlah_panen'];
+            $satuan = strtolower((string) $data['satuan']);
+
+            $jumlahKg = null;
+
+            if ($satuan === 'kg') {
+                $jumlahKg = $jumlahPanen;
+            } elseif ($satuan === 'ons') {
+                $jumlahKg = $jumlahPanen * 0.1;
+            } elseif ($satuan === 'g') {
+                $jumlahKg = $jumlahPanen / 1000;
+            }
+
+            // Simpan hasil konversi agar semua panen bisa dijumlahkan (dalam kg)
+            $data['jumlah_panen'] = $jumlahKg;
+            $data['satuan'] = 'kg';
+        } else {
+            $data['jumlah_panen'] = null;
+            $data['satuan'] = null;
+        }
 
         if ($request->hasFile('foto')) {
             $path = $request->file('foto')->store('aktivitas_foto', 'public');
@@ -148,13 +170,34 @@ class AktivitasPraktikController extends Controller
 
         if ($jenis && $jenis->is_panen) {
             $rules['jumlah_panen'] = 'required|numeric';
-            $rules['satuan'] = 'required|string';
+            $rules['satuan'] = 'required|in:kg,ons,g';
         } else {
             $rules['jumlah_panen'] = 'nullable|numeric';
-            $rules['satuan'] = 'nullable|string';
+            $rules['satuan'] = 'nullable|in:kg,ons,g';
         }
 
         $data = $request->validate($rules);
+
+        if ($jenis && $jenis->is_panen) {
+            $jumlahPanen = (float) $data['jumlah_panen'];
+            $satuan = strtolower((string) $data['satuan']);
+
+            $jumlahKg = null;
+
+            if ($satuan === 'kg') {
+                $jumlahKg = $jumlahPanen;
+            } elseif ($satuan === 'ons') {
+                $jumlahKg = $jumlahPanen * 0.1;
+            } elseif ($satuan === 'g') {
+                $jumlahKg = $jumlahPanen / 1000;
+            }
+
+            $data['jumlah_panen'] = $jumlahKg;
+            $data['satuan'] = 'kg';
+        } else {
+            $data['jumlah_panen'] = null;
+            $data['satuan'] = null;
+        }
 
         if ($request->hasFile('foto')) {
             if ($aktivitas->foto && Storage::disk('public')->exists($aktivitas->foto)) {

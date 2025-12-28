@@ -13,33 +13,39 @@
             <div class="space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Siswa</label>
-                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">{{ optional($aktivitas->user)->name ?? '-' }}</div>
+                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">
+                        {{ optional($aktivitas->user)->name ?? '-' }}</div>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
-                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">{{ \Carbon\Carbon::parse($aktivitas->tanggal)->format('d F Y') }}</div>
+                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">
+                        {{ \Carbon\Carbon::parse($aktivitas->tanggal)->format('d F Y') }}</div>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Aktivitas</label>
-                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">{{ optional($aktivitas->jenisAktivitas)->nama_aktivitas ?? '-' }}</div>
+                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">
+                        {{ optional($aktivitas->jenisAktivitas)->nama_aktivitas ?? '-' }}</div>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Greenhouse</label>
-                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">{{ optional($aktivitas->greenhouse)->nama_greenhouse ?? '-' }}</div>
+                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">
+                        {{ optional($aktivitas->greenhouse)->nama_greenhouse ?? '-' }}</div>
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Tanaman</label>
-                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">{{ optional($aktivitas->tanaman)->nama_tanaman ?? '-' }}</div>
+                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">
+                        {{ optional($aktivitas->tanaman)->nama_tanaman ?? '-' }}</div>
                 </div>
 
-                @if(optional($aktivitas->jenisAktivitas)->is_panen)
+                @if (optional($aktivitas->jenisAktivitas)->is_panen)
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah Panen</label>
-                        <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">{{ $aktivitas->jumlah_panen ?? '-' }} {{ $aktivitas->satuan ?? '' }}</div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah Panen (kg)</label>
+                        <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">
+                            {{ $aktivitas->jumlah_panen ?? '-' }} kg</div>
                     </div>
                 @endif
             </div>
@@ -47,14 +53,16 @@
             <div class="space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi</label>
-                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg min-h-[80px] whitespace-pre-line">{!! nl2br(e($aktivitas->deskripsi)) !!}</div>
+                    <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg min-h-[80px] whitespace-pre-line">
+                        {!! nl2br(e($aktivitas->deskripsi)) !!}</div>
                 </div>
 
-                @if($aktivitas->foto)
+                @if ($aktivitas->foto)
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Foto</label>
                         <div class="bg-gray-50 p-3 rounded-lg">
-                            <img src="{{ asset('storage/' . $aktivitas->foto) }}" alt="Foto Aktivitas" class="w-full h-48 object-cover rounded-lg border border-gray-200">
+                            <img src="{{ asset('storage/' . $aktivitas->foto) }}" alt="Foto Aktivitas"
+                                class="w-full h-48 object-cover rounded-lg border border-gray-200">
                         </div>
                     </div>
                 @endif
