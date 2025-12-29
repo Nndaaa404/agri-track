@@ -25,17 +25,25 @@
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Greenhouse</label>
-                <select name="greenhouse_id"
-                    class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60"
-                    required>
-                    <option value="">Pilih Greenhouse</option>
-                    @foreach ($greenhouses as $g)
-                        <option value="{{ $g->id }}"
-                            {{ old('greenhouse_id', $tanaman->greenhouse_id) == $g->id ? 'selected' : '' }}>
-                            {{ $g->nama_greenhouse }}
-                        </option>
-                    @endforeach
-                </select>
+                <div class="relative">
+                    <select name="greenhouse_id"
+                        class="w-full h-11 px-3 pr-10 rounded-lg border border-gray-300 bg-white text-gray-900 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60"
+                        required>
+                        <option value="">Pilih Greenhouse</option>
+                        @foreach ($greenhouses as $g)
+                            <option value="{{ $g->id }}"
+                                {{ old('greenhouse_id', $tanaman->greenhouse_id) == $g->id ? 'selected' : '' }}>
+                                {{ $g->nama_greenhouse }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                        <svg class="h-4 w-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
                 <p class="mt-1 text-xs text-gray-500">Pilih lokasi greenhouse untuk tanaman ini</p>
             </div>
 

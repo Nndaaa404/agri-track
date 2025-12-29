@@ -25,29 +25,53 @@
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Greenhouse</label>
-                <select name="greenhouse_id" id="greenhouse_id"
-                    class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60" required>
-                    <option value="">-- Pilih Greenhouse --</option>
-                    @foreach ($greenhouses as $g)
-                        <option value="{{ $g->id }}" {{ old('greenhouse_id', $aktivitas->greenhouse_id) == $g->id ? 'selected' : '' }}>{{ $g->nama_greenhouse }}</option>
-                    @endforeach
-                </select>
+                <div class="relative">
+                    <select name="greenhouse_id" id="greenhouse_id"
+                        class="w-full h-11 px-3 pr-10 rounded-lg border border-gray-300 bg-white text-gray-900 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60" required>
+                        <option value="">-- Pilih Greenhouse --</option>
+                        @foreach ($greenhouses as $g)
+                            <option value="{{ $g->id }}" {{ old('greenhouse_id', $aktivitas->greenhouse_id) == $g->id ? 'selected' : '' }}>{{ $g->nama_greenhouse }}</option>
+                        @endforeach
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                        <svg class="h-4 w-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
             </div>
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Aktivitas</label>
-                <select name="jenis_aktivitas_id" id="jenis_aktivitas_id"
-                    class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60" required>
-                    <option value="">-- Pilih Jenis Aktivitas --</option>
-                    @foreach ($jenis as $j)
-                        <option value="{{ $j->id }}" data-butuh="{{ $j->butuh_tanaman ? 1 : 0 }}" data-ispanen="{{ $j->is_panen ? 1 : 0 }}" {{ old('jenis_aktivitas_id', $aktivitas->jenis_aktivitas_id) == $j->id ? 'selected' : '' }}>
-                            {{ $j->nama_aktivitas }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div id="tanaman_wrapper">
+                <div class="relative">
+                    <select name="jenis_aktivitas_id" id="jenis_aktivitas_id"
+                        class="w-full h-11 px-3 pr-10 rounded-lg border border-gray-300 bg-white text-gray-900 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60" required>
+                        <option value="">-- Pilih Jenis Aktivitas --</option>
+                        @foreach ($jenis as $j)
+                            <option value="{{ $j->id }}" data-butuh="{{ $j->butuh_tanaman ? 1 : 0 }}" data-ispanen="{{ $j->is_panen ? 1 : 0 }}" {{ old('jenis_aktivitas_id', $aktivitas->jenis_aktivitas_id) == $j->id ? 'selected' : '' }}>
+                                {{ $j->nama_aktivitas }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                        <svg class="h-4 w-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                 div class="relative">
+                    <select name="tanaman_id" id="tanaman_id"
+                        class="w-full h-11 px-3 pr-10 rounded-lg border border-gray-300 bg-white text-gray-900 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
+                        <option value="">-- Pilih Tanaman --</option>
+                        @foreach ($tanaman as $t)
+                            <option value="{{ $t->id }}" data-greenhouse="{{ $t->greenhouse_id }}" {{ old('tanaman_id', $aktivitas->tanaman_id) == $t->id ? 'selected' : '' }}>{{ $t->nama_tanaman }}</option>
+                        @endforeach
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                        <svg class="h-4 w-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </divaman_wrapper">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Tanaman</label>
                 <select name="tanaman_id" id="tanaman_id"
                     class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
@@ -72,13 +96,21 @@
             </div>
 
             <div id="panen_wrapper" class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah Panen</label>
-                    <input type="number" step="0.01" name="jumlah_panen" value="{{ old('jumlah_panen', $aktivitas->jumlah_panen) }}"
-                        class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60"
-                        placeholder="0.00">
-                </div>
-                <div>
+                <div>div class="relative">
+                        <select name="satuan"
+                            class="w-full h-11 px-3 pr-10 rounded-lg border border-gray-300 bg-white text-gray-900 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
+                            <option value="">-- Pilih Satuan --</option>
+                            <option value="kg" {{ old('satuan', $aktivitas->satuan) === 'kg' ? 'selected' : '' }}>kg</option>
+                            <option value="ons" {{ old('satuan', $aktivitas->satuan) === 'ons' ? 'selected' : '' }}>ons</option>
+                            <option value="g" {{ old('satuan', $aktivitas->satuan) === 'g' ? 'selected' : '' }}>g</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                            <svg class="h-4 w-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                    </div
                     <label class="block text-sm font-medium text-gray-700 mb-1">Satuan</label>
                     <select name="satuan"
                         class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
