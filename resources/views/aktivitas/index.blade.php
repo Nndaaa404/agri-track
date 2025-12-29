@@ -19,12 +19,10 @@
         </a>
     </div>
 
-    <!-- Search and Filter -->
     <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 mb-6">
-        <div class="flex flex-col sm:flex-row gap-4">
-            <div class="flex-1">
-                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Cari
-                    Aktivitas</label>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="lg:col-span-1">
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Cari Aktivitas</label>
                 <div class="relative group">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <svg class="h-5 w-5 text-gray-400 group-focus-within:text-emerald-500 transition-colors duration-200"
@@ -38,7 +36,7 @@
                         class="w-full h-11 pl-10 pr-4 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all duration-200 shadow-sm">
                 </div>
             </div>
-            <div class="sm:w-48">
+            <div>
                 <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Greenhouse</label>
                 <div class="relative">
                     <select id="aktivitasGreenhouse" name="greenhouse_id"
@@ -56,9 +54,8 @@
                     </div>
                 </div>
             </div>
-            <div class="sm:w-48">
-                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Jenis
-                    Aktivitas</label>
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Jenis Aktivitas</label>
                 <div class="relative">
                     <select id="aktivitasJenis" name="jenis_aktivitas_id"
                         class="w-full h-11 pl-4 pr-10 rounded-lg border border-gray-300 bg-gray-50 text-gray-900 appearance-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all duration-200 shadow-sm cursor-pointer">
@@ -75,7 +72,7 @@
                     </div>
                 </div>
             </div>
-            <div class="sm:w-36">
+            <div>
                 <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Status Panen</label>
                 <div class="relative">
                     <select id="aktivitasIsPanen" name="is_panen"
@@ -99,14 +96,10 @@
         <table class="w-full">
             <thead class="bg-gray-50 border-b border-gray-200">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Tanggal
-                    </th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Nama
-                        Aktivitas</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Greenhouse
-                    </th>
-                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider w-40">Aksi
-                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Tanggal</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Nama Aktivitas</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Greenhouse</th>
+                    <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider w-40">Aksi</th>
                 </tr>
             </thead>
             <tbody id="aktivitasTbody" class="divide-y divide-gray-200">
@@ -122,9 +115,11 @@
             const jenis = document.getElementById('aktivitasJenis');
             const isPanen = document.getElementById('aktivitasIsPanen');
             const tbody = document.getElementById('aktivitasTbody');
+
             if (!input || !greenhouse || !jenis || !isPanen || !tbody) return;
 
             let timer = null;
+
             async function runSearch() {
                 const params = new URLSearchParams();
                 if (input.value.trim() !== '') params.set('q', input.value.trim());
@@ -132,21 +127,26 @@
                 if (jenis.value !== '') params.set('jenis_aktivitas_id', jenis.value);
                 if (isPanen.value !== '') params.set('is_panen', isPanen.value);
 
-                const res = await fetch(@json(route('aktivitas.search')) + '?' + params.toString(), {
-                    headers: {
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                });
+                try {
+                    const res = await fetch(@json(route('aktivitas.search')) + '?' + params.toString(), {
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
 
-                if (!res.ok) return;
-                const data = await res.json();
-                tbody.innerHTML = data.html;
+                    if (res.ok) {
+                        const data = await res.json();
+                        tbody.innerHTML = data.html;
+                    }
+                } catch (error) {
+                    console.error('Search error:', error);
+                }
             }
 
             input.addEventListener('input', function() {
                 clearTimeout(timer);
-                timer = setTimeout(runSearch, 300);
+                timer = setTimeout(runSearch, 400);
             });
             greenhouse.addEventListener('change', runSearch);
             jenis.addEventListener('change', runSearch);

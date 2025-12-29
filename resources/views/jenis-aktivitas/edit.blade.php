@@ -33,20 +33,32 @@
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Butuh Tanaman</label>
-                <select name="butuh_tanaman"
-                    class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
-                    <option value="1"
-                        {{ old('butuh_tanaman', $jenisAktivitas->butuh_tanaman) == 1 ? 'selected' : '' }}>Ya</option>
-                    <option value="0"
-                        {{ old('butuh_tanaman', $jenisAktivitas->butuh_tanaman) == 0 ? 'selected' : '' }}>Tidak</option>
-                </select>
+                <div class="relative">
+                    <select name="butuh_tanaman"
+                        class="w-full h-11 px-3 pr-10 rounded-lg border border-gray-300 bg-white text-gray-900 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
+                        <option value="1"
+                            {{ old('butuh_tanaman', $jenisAktivitas->butuh_tanaman) == 1 ? 'selected' : '' }}>Ya</option>
+                        <option value="0"
+                            {{ old('butuh_tanaman', $jenisAktivitas->butuh_tanaman) == 0 ? 'selected' : '' }}>Tidak</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                        <svg class="h-4 w-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
                 <p class="mt-1 text-xs text-gray-500">Pilih "Ya" jika aktivitas ini memerlukan data tanaman</p>
             </div>
 
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Aktivitas Panen?</label>
-                <input type="checkbox" name="is_panen" value="1" {{ old('is_panen', $jenisAktivitas->is_panen) ? 'checked' : '' }}>
-                <p class="mt-1 text-xs text-gray-500">Centang jika aktivitas ini merupakan panen</p>
+            <div class="relative flex items-start">
+                <div class="flex h-6 items-center">
+                    <input id="is_panen" name="is_panen" type="checkbox" value="1" {{ old('is_panen', $jenisAktivitas->is_panen) ? 'checked' : '' }} class="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-600">
+                </div>
+                <div class="ml-3 text-sm leading-6">
+                    <label for="is_panen" class="font-medium text-gray-900">Aktivitas Panen?</label>
+                    <p class="text-gray-500">Centang jika aktivitas ini merupakan panen</p>
+                </div>
             </div>
 
             <div class="flex items-center gap-3 pt-4 border-t border-gray-200">
