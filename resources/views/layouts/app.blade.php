@@ -140,19 +140,30 @@
                 </div>
 
                 <div class="flex items-center gap-4">
-                    <div class="flex items-center gap-3 px-4 py-2 bg-gray-50 border border-gray-200 rounded-full">
-                        <div class="h-8 w-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
-                            {{ substr(auth()->user() ? auth()->user()->name : 'G', 0, 1) }}
+                    <details class="relative">
+                        <summary class="list-none cursor-pointer">
+                            <div class="flex items-center gap-3 px-4 py-2 bg-gray-50 border border-gray-200 rounded-full">
+                                <div class="h-8 w-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
+                                    {{ substr(auth()->user() ? auth()->user()->name : 'G', 0, 1) }}
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-bold text-gray-800 leading-none">
+                                        {{ auth()->user() ? auth()->user()->name : 'Guest' }}
+                                    </span>
+                                    <span class="text-xs text-gray-500 leading-none mt-1 capitalize">
+                                        {{ auth()->user() ? auth()->user()->role : 'Visitor' }}
+                                    </span>
+                                </div>
+                            </div>
+                        </summary>
+
+                        <div class="absolute right-0 mt-2 w-44 bg-white border rounded">
+                            <a href="{{ route('profile.edit') }}"
+                               class="block px-4 py-3 text-sm">
+                                Edit Profile
+                            </a>
                         </div>
-                        <div class="flex flex-col">
-                            <span class="text-sm font-bold text-gray-800 leading-none">
-                                {{ auth()->user() ? auth()->user()->name : 'Guest' }}
-                            </span>
-                            <span class="text-xs text-gray-500 leading-none mt-1 capitalize">
-                                {{ auth()->user() ? auth()->user()->role : 'Visitor' }}
-                            </span>
-                        </div>
-                    </div>
+                    </details>
                 </div>
             </header>
 
