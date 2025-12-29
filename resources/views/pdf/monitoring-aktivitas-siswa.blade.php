@@ -141,7 +141,7 @@
                 <td><span class="label">Total Data:</span></td>
                 <td>{{ $aktivitas->count() }} records</td>
             </tr>
-            @if ($filters['q'] || $filters['greenhouse_id'] || $filters['jenis_aktivitas_id'])
+            @if ($filters['q'] || $filters['greenhouse_id'] || $filters['jenis_aktivitas_id'] || $filters['tanggal_dari'] || $filters['tanggal_sampai'])
                 <tr>
                     <td><span class="label">Filter:</span></td>
                     <td>
@@ -153,6 +153,12 @@
                         @endif
                         @if ($filters['jenis_aktivitas_id'])
                             | Aktivitas ID: {{ $filters['jenis_aktivitas_id'] }}
+                        @endif
+                        @if ($filters['tanggal_dari'])
+                            | Dari: {{ $filters['tanggal_dari'] }}
+                        @endif
+                        @if ($filters['tanggal_sampai'])
+                            | Sampai: {{ $filters['tanggal_sampai'] }}
                         @endif
                     </td>
                 </tr>

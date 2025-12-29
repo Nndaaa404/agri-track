@@ -6,6 +6,7 @@ use App\Models\AktivitasPraktik;
 use App\Models\Greenhouse;
 use App\Models\JenisAktivitas;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class MonitoringAktivitasSiswaController extends Controller
@@ -15,6 +16,8 @@ class MonitoringAktivitasSiswaController extends Controller
         $term = trim((string) $request->query('q', ''));
         $greenhouseId = $request->query('greenhouse_id');
         $jenisAktivitasId = $request->query('jenis_aktivitas_id');
+        $tanggalDariRaw = $request->query('tanggal_dari');
+        $tanggalSampaiRaw = $request->query('tanggal_sampai');
 
         $query = AktivitasPraktik::query()
             ->with(['user', 'jenisAktivitas', 'greenhouse', 'tanaman'])
@@ -50,18 +53,43 @@ class MonitoringAktivitasSiswaController extends Controller
             $query->where('jenis_aktivitas_id', (int) $jenisAktivitasId);
         }
 
+        $tanggalDari = null;
+        $tanggalSampai = null;
+
+        if (is_string($tanggalDariRaw) && $tanggalDariRaw !== '') {
+            try {
+                $tanggalDari = Carbon::createFromFormat('Y-m-d', $tanggalDariRaw)->startOfDay();
+            } catch (\Throwable $e) {
+                $tanggalDari = null;
+            }
+        }
+
+        if (is_string($tanggalSampaiRaw) && $tanggalSampaiRaw !== '') {
+            try {
+                $tanggalSampai = Carbon::createFromFormat('Y-m-d', $tanggalSampaiRaw)->startOfDay();
+            } catch (\Throwable $e) {
+                $tanggalSampai = null;
+            }
+        }
+
+        if ($tanggalDari && $tanggalSampai && $tanggalDari->greaterThan($tanggalSampai)) {
+            [$tanggalDari, $tanggalSampai] = [$tanggalSampai, $tanggalDari];
+        }
+
+        if ($tanggalDari) {
+            $query->whereDate('tanggal', '>=', $tanggalDari->toDateString());
+        }
+
+        if ($tanggalSampai) {
+            $query->whereDate('tanggal', '<=', $tanggalSampai->toDateString());
+        }
+
         return $query;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $aktivitas = AktivitasPraktik::query()
-            ->with(['user', 'jenisAktivitas', 'greenhouse', 'tanaman'])
-            ->whereHas('user', function ($query) {
-                $query->where('role', 'siswa');
-            })
-            ->orderByDesc('tanggal')
-            ->get();
+        $aktivitas = $this->buildQuery($request)->get();
 
         $greenhouses = Greenhouse::orderBy('nama_greenhouse')->get();
         $jenisAktivitas = JenisAktivitas::orderBy('nama_aktivitas')->get();
@@ -97,6 +125,8 @@ class MonitoringAktivitasSiswaController extends Controller
             'q' => trim((string) $request->query('q', '')),
             'greenhouse_id' => $request->query('greenhouse_id'),
             'jenis_aktivitas_id' => $request->query('jenis_aktivitas_id'),
+            'tanggal_dari' => $request->query('tanggal_dari'),
+            'tanggal_sampai' => $request->query('tanggal_sampai'),
         ];
 
         $generatedAt = now();
