@@ -62,7 +62,7 @@
                             <line x1="21" y1="21" x2="16.65" y2="16.65" />
                         </svg>
                     </div>
-                    <input id="aktivitasSearch" name="q" type="text" placeholder="Ketik nama siswa..."
+                    <input id="aktivitasSearch" name="q" type="text" placeholder="Ketik nama siswa..." value="{{ request('q') }}"
                         class="w-full h-12 pl-11 pr-4 rounded-xl border-2 border-gray-200 bg-white text-gray-900 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all duration-200 shadow-sm hover:border-gray-300">
                 </div>
             </div>
@@ -74,7 +74,7 @@
                         class="w-full h-12 pl-4 pr-10 rounded-xl border-2 border-gray-200 bg-white text-gray-900 appearance-none focus:outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all duration-200 shadow-sm cursor-pointer hover:border-gray-300 font-medium">
                         <option value="">Semua</option>
                         @foreach ($greenhouses as $g)
-                            <option value="{{ $g->id }}">{{ $g->nama_greenhouse }}</option>
+                            <option value="{{ $g->id }}" @selected((string) $g->id === (string) request('greenhouse_id'))>{{ $g->nama_greenhouse }}</option>
                         @endforeach
                     </select>
                     <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
@@ -93,7 +93,7 @@
                         class="w-full h-12 pl-4 pr-10 rounded-xl border-2 border-gray-200 bg-white text-gray-900 appearance-none focus:outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all duration-200 shadow-sm cursor-pointer hover:border-gray-300 font-medium">
                         <option value="">Semua</option>
                         @foreach ($jenisAktivitas as $ja)
-                            <option value="{{ $ja->id }}">{{ $ja->nama_aktivitas }}</option>
+                            <option value="{{ $ja->id }}" @selected((string) $ja->id === (string) request('jenis_aktivitas_id'))>{{ $ja->nama_aktivitas }}</option>
                         @endforeach
                     </select>
                     <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
@@ -108,7 +108,7 @@
             <div>
                 <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Dari Tanggal</label>
                 <div class="relative">
-                    <input id="aktivitasTanggalDari" name="tanggal_dari" type="date"
+                    <input id="aktivitasTanggalDari" name="tanggal_dari" type="date" value="{{ request('tanggal_dari') }}"
                         class="w-full h-12 pl-4 pr-4 rounded-xl border-2 border-gray-200 bg-white text-gray-900 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all duration-200 shadow-sm hover:border-gray-300 font-medium">
                 </div>
             </div>
@@ -116,7 +116,7 @@
             <div>
                 <label class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-2">Sampai Tanggal</label>
                 <div class="relative">
-                    <input id="aktivitasTanggalSampai" name="tanggal_sampai" type="date"
+                    <input id="aktivitasTanggalSampai" name="tanggal_sampai" type="date" value="{{ request('tanggal_sampai') }}"
                         class="w-full h-12 pl-4 pr-4 rounded-xl border-2 border-gray-200 bg-white text-gray-900 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all duration-200 shadow-sm hover:border-gray-300 font-medium">
                 </div>
             </div>
