@@ -11,21 +11,33 @@
     </div>
 
     @if (session('temporary_password'))
-        <div class="mb-6 border rounded p-4 text-sm">
-            <div class="font-semibold mb-1">Password sementara berhasil dibuat</div>
-            @if (session('temporary_password_user'))
-                <div class="text-xs mb-2">Untuk user: {{ session('temporary_password_user') }}</div>
-            @endif
-            <div class="flex items-center gap-2">
-                <input id="tmpPwd" type="text" readonly value="{{ session('temporary_password') }}"
-                    class="flex-1 h-10 px-3 rounded border font-mono text-sm" />
-                <button type="button"
-                    onclick="(function(btn){var el=document.getElementById('tmpPwd'); if(!el) return; el.select(); el.setSelectionRange(0, 99999); if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(el.value); } else { document.execCommand('copy'); } btn.dataset.orig=btn.dataset.orig||btn.innerText; btn.innerText='Copied'; setTimeout(function(){btn.innerText=btn.dataset.orig;},1200); })(this);"
-                    class="px-3 py-2 border rounded">
-                    Copy
-                </button>
+        <div class="mb-6 bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm shadow-sm">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0 mt-0.5">
+                    <svg class="h-5 w-5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <div class="flex-1">
+                    <div class="font-semibold text-emerald-900 mb-1">Password sementara berhasil dibuat</div>
+                    @if (session('temporary_password_user'))
+                        <div class="text-xs text-emerald-700 mb-3">Untuk user: <span class="font-medium">{{ session('temporary_password_user') }}</span></div>
+                    @endif
+                    <div class="flex items-center gap-2 max-w-md">
+                        <div class="relative flex-1">
+                            <input id="tmpPwd" type="text" readonly value="{{ session('temporary_password') }}"
+                                class="w-full h-9 px-3 rounded-lg border border-emerald-200 bg-white font-mono text-sm text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50" />
+                        </div>
+                        <button type="button"
+                            onclick="(function(btn){var el=document.getElementById('tmpPwd'); if(!el) return; el.select(); el.setSelectionRange(0, 99999); if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(el.value); } else { document.execCommand('copy'); } btn.dataset.orig=btn.dataset.orig||btn.innerText; btn.innerText='Copied'; setTimeout(function(){btn.innerText=btn.dataset.orig;},1200); })(this);"
+                            class="px-3 py-2 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-medium hover:bg-emerald-200 transition-colors">
+                            Copy
+                        </button>
+                    </div>
+                    <div class="text-xs text-emerald-600 mt-2">Sampaikan password ini ke user. Saat login, user akan diminta membuat password baru.</div>
+                </div>
             </div>
-            <div class="text-xs mt-2">Sampaikan password ini ke user. Saat login, user akan diminta membuat password baru.</div>
         </div>
     @endif
 
