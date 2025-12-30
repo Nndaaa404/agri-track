@@ -10,11 +10,21 @@ class PasswordChangeController extends Controller
 {
     public function show(Request $request)
     {
+        $user = $request->user();
+        if ($user && !$user->must_change_password) {
+            return redirect()->route('dashboard');
+        }
+
         return view('auth.change-password');
     }
 
     public function update(Request $request)
     {
+        $user = $request->user();
+        if ($user && !$user->must_change_password) {
+            return redirect()->route('dashboard');
+        }
+
         $data = $request->validate([
             'current_password' => ['required', 'current_password'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
