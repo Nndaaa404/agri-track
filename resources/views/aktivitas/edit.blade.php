@@ -57,7 +57,15 @@
                     <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
                         <svg class="h-4 w-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                 div class="relative">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tanaman_wrapper">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tanaman</label>
+                <div class="relative">
                     <select name="tanaman_id" id="tanaman_id"
                         class="w-full h-11 px-3 pr-10 rounded-lg border border-gray-300 bg-white text-gray-900 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
                         <option value="">-- Pilih Tanaman --</option>
@@ -71,20 +79,12 @@
                             <polyline points="6 9 12 15 18 9"></polyline>
                         </svg>
                     </div>
-                </divaman_wrapper">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Tanaman</label>
-                <select name="tanaman_id" id="tanaman_id"
-                    class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
-                    <option value="">-- Pilih Tanaman --</option>
-                    @foreach ($tanaman as $t)
-                        <option value="{{ $t->id }}" data-greenhouse="{{ $t->greenhouse_id }}" {{ old('tanaman_id', $aktivitas->tanaman_id) == $t->id ? 'selected' : '' }}>{{ $t->nama_tanaman }}</option>
-                    @endforeach
-                </select>
+                </div>
             </div>
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Tanggal</label>
-                <input type="date" name="tanggal" value="{{ old('tanggal', $aktivitas->tanggal) }}"
+                <input type="date" name="tanggal" value="{{ old('tanggal', $aktivitas->tanggal->format('Y-m-d')) }}"
                     class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60" required>
             </div>
 
@@ -96,7 +96,15 @@
             </div>
 
             <div id="panen_wrapper" class="grid grid-cols-2 gap-4">
-                <div>div class="relative">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah Panen</label>
+                    <input type="number" name="jumlah_panen" step="0.01" value="{{ old('jumlah_panen', $aktivitas->jumlah_panen) }}"
+                        class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60"
+                        placeholder="kg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Satuan</label>
+                    <div class="relative">
                         <select name="satuan"
                             class="w-full h-11 px-3 pr-10 rounded-lg border border-gray-300 bg-white text-gray-900 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
                             <option value="">-- Pilih Satuan --</option>
@@ -110,15 +118,7 @@
                                 <polyline points="6 9 12 15 18 9"></polyline>
                             </svg>
                         </div>
-                    </div
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Satuan</label>
-                    <select name="satuan"
-                        class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60">
-                        <option value="">-- Pilih Satuan --</option>
-                        <option value="kg" {{ old('satuan', $aktivitas->satuan) === 'kg' ? 'selected' : '' }}>kg</option>
-                        <option value="ons" {{ old('satuan', $aktivitas->satuan) === 'ons' ? 'selected' : '' }}>ons</option>
-                        <option value="g" {{ old('satuan', $aktivitas->satuan) === 'g' ? 'selected' : '' }}>g</option>
-                    </select>
+                    </div>
                     <p class="mt-1 text-xs text-gray-500">Nilai akan dikonversi dan disimpan dalam kg agar bisa ditotal.</p>
                 </div>
             </div>
@@ -159,29 +159,52 @@
             const jenisSelect = document.getElementById('jenis_aktivitas_id');
             const tanamanWrapper = document.getElementById('tanaman_wrapper');
             const panenWrapper = document.getElementById('panen_wrapper');
+            const tanamanSelect = document.getElementById('tanaman_id');
+            const jumlahPanenInput = document.querySelector('input[name="jumlah_panen"]');
+            const satuanSelect = document.querySelector('select[name="satuan"]');
 
-            const selected = jenisSelect.options[jenisSelect.selectedIndex];
-            if (!selected) return;
-            const butuh = selected.getAttribute('data-butuh') === '1';
-            const ispanen = selected.getAttribute('data-ispanen') === '1';
-
-            if (butuh) {
-                tanamanWrapper.style.display = '';
-            } else {
+            const selectedOption = jenisSelect.options[jenisSelect.selectedIndex];
+            
+            if (!selectedOption || !selectedOption.value) {
+                // Jika tidak ada yang dipilih, sembunyikan semua field opsional
                 tanamanWrapper.style.display = 'none';
-                document.getElementById('tanaman_id').value = '';
+                panenWrapper.style.display = 'none';
+                return;
             }
 
+            const butuh = selectedOption.getAttribute('data-butuh') === '1';
+            const ispanen = selectedOption.getAttribute('data-ispanen') === '1';
+
+            // Atur visibility field tanaman
+            if (butuh) {
+                tanamanWrapper.style.display = '';
+                tanamanSelect.removeAttribute('disabled');
+            } else {
+                tanamanWrapper.style.display = 'none';
+                tanamanSelect.value = '';
+                tanamanSelect.setAttribute('disabled', 'disabled');
+            }
+
+            // Atur visibility field panen
             if (ispanen) {
                 panenWrapper.style.display = '';
+                jumlahPanenInput.removeAttribute('disabled');
+                satuanSelect.removeAttribute('disabled');
             } else {
                 panenWrapper.style.display = 'none';
-                document.querySelector('input[name="jumlah_panen"]').value = '';
-                document.querySelector('select[name="satuan"]').value = '';
+                jumlahPanenInput.value = '';
+                satuanSelect.value = '';
+                jumlahPanenInput.setAttribute('disabled', 'disabled');
+                satuanSelect.setAttribute('disabled', 'disabled');
             }
         }
 
+        // Event listener untuk perubahan jenis aktivitas
         document.getElementById('jenis_aktivitas_id').addEventListener('change', refreshVisibility);
-        window.addEventListener('DOMContentLoaded', refreshVisibility);
+        
+        // Jalankan saat halaman dimuat untuk set initial state
+        window.addEventListener('DOMContentLoaded', function() {
+            refreshVisibility();
+        });
     </script>
 @endsection
