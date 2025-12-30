@@ -140,28 +140,37 @@
                 </div>
 
                 <div class="flex items-center gap-4">
-                    <details class="relative">
-                        <summary class="list-none cursor-pointer">
-                            <div class="flex items-center gap-3 px-4 py-2 bg-gray-50 border border-gray-200 rounded-full">
-                                <div class="h-8 w-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">
+                    <details class="relative group">
+                        <summary class="list-none cursor-pointer outline-none">
+                            <div class="flex items-center gap-3 px-3 py-1.5 bg-white hover:bg-gray-50 border border-gray-200 rounded-full shadow-sm transition-all duration-200 pr-4">
+                                <div class="h-9 w-9 rounded-full bg-gradient-to-br from-emerald-100 to-emerald-200 text-emerald-700 flex items-center justify-center font-bold text-sm border border-emerald-100">
                                     {{ substr(auth()->user() ? auth()->user()->name : 'G', 0, 1) }}
                                 </div>
-                                <div class="flex flex-col">
+                                <div class="flex flex-col items-start">
                                     <span class="text-sm font-bold text-gray-800 leading-none">
                                         {{ auth()->user() ? auth()->user()->name : 'Guest' }}
                                     </span>
-                                    <span class="text-xs text-gray-500 leading-none mt-1 capitalize">
+                                    <span class="text-[10px] font-medium text-gray-500 leading-none mt-1 uppercase tracking-wide">
                                         {{ auth()->user() ? auth()->user()->role : 'Visitor' }}
                                     </span>
                                 </div>
+                                <span class="material-symbols-rounded text-gray-400 text-xl transition-transform duration-200 group-open:rotate-180">keyboard_arrow_down</span>
                             </div>
                         </summary>
 
-                        <div class="absolute right-0 mt-2 w-44 bg-white border rounded">
-                            <a href="{{ route('profile.edit') }}"
-                               class="block px-4 py-3 text-sm">
-                                Edit Profile
-                            </a>
+                        <div class="absolute right-0 mt-2 w-56 origin-top-right bg-white rounded-xl shadow-lg ring-1 ring-black/5 focus:outline-none z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+                            <div class="px-4 py-3 border-b border-gray-100 bg-gray-50/50">
+                                <p class="text-sm font-medium text-gray-900">Akun Saya</p>
+                                <p class="text-xs text-gray-500 truncate">{{ auth()->user() ? auth()->user()->email : '' }}</p>
+                            </div>
+                            
+                            <div class="p-1">
+                                <a href="{{ route('profile.edit') }}"
+                                   class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 rounded-lg hover:bg-emerald-50 hover:text-emerald-700 transition-colors">
+                                    <span class="material-symbols-rounded text-[20px]">person</span>
+                                    Edit Profile
+                                </a>
+                            </div>
                         </div>
                     </details>
                 </div>
