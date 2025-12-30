@@ -116,7 +116,6 @@ class AktivitasPraktikController extends Controller
                 $jumlahKg = $jumlahPanen / 1000;
             }
 
-            // Simpan hasil konversi agar semua panen bisa dijumlahkan (dalam kg)
             $data['jumlah_panen'] = $jumlahKg;
             $data['satuan'] = 'kg';
         } else {
