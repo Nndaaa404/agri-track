@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\PasswordChangeController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GreenhouseController;
 use App\Http\Controllers\JenisAktivitasController;
@@ -25,9 +27,15 @@ Route::post('/register', [RegisterController::class, 'register']);
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->name('dashboard')
-    ->middleware('auth');
+    ->middleware(['auth', 'force-password-change']);
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'force-password-change'])->group(function () {
+    Route::get('/password/change', [PasswordChangeController::class, 'show'])->name('password.change');
+    Route::post('/password/change', [PasswordChangeController::class, 'update'])->name('password.change.update');
+
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
     Route::get('weather/current', [WeatherController::class, 'current'])->name('weather.current');
 
     Route::middleware('role:guru,admin')->group(function () {
@@ -57,6 +65,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:admin')->group(function () {
         Route::get('user/search', [App\Http\Controllers\UserController::class, 'search'])->name('user.search');
-        Route::resource('user', App\Http\Controllers\UserController::class);
+        Route::post('user/{user}/reset-password', [App\Http\Controllers\UserController::class, 'resetPassword'])->name('user.reset-password');
+        Route::resource('user', App\Http\Controllers\UserController::class)->except(['create', 'store']);
     });
 });

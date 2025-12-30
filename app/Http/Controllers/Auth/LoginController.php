@@ -22,6 +22,12 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+
+            $user = $request->user();
+            if ($user && $user->must_change_password) {
+                return redirect()->route('password.change');
+            }
+
             return redirect()->route('dashboard');
         }
 

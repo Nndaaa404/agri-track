@@ -8,16 +8,26 @@
             <h1 class="text-2xl font-semibold tracking-tight text-gray-800">Data User</h1>
             <p class="text-sm text-gray-500 mt-1">Kelola data user aplikasi</p>
         </div>
-        <a href="{{ route('user.create') }}"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white font-medium shadow-sm border border-emerald-700/30 hover:bg-emerald-700 transition">
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                stroke-linejoin="round">
-                <path d="M12 5v14" />
-                <path d="M5 12h14" />
-            </svg>
-            <span>Tambah User</span>
-        </a>
     </div>
+
+    @if (session('temporary_password'))
+        <div class="mb-6 border rounded p-4 text-sm">
+            <div class="font-semibold mb-1">Password sementara berhasil dibuat</div>
+            @if (session('temporary_password_user'))
+                <div class="text-xs mb-2">Untuk user: {{ session('temporary_password_user') }}</div>
+            @endif
+            <div class="flex items-center gap-2">
+                <input id="tmpPwd" type="text" readonly value="{{ session('temporary_password') }}"
+                    class="flex-1 h-10 px-3 rounded border font-mono text-sm" />
+                <button type="button"
+                    onclick="(function(btn){var el=document.getElementById('tmpPwd'); if(!el) return; el.select(); el.setSelectionRange(0, 99999); if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(el.value); } else { document.execCommand('copy'); } btn.dataset.orig=btn.dataset.orig||btn.innerText; btn.innerText='Copied'; setTimeout(function(){btn.innerText=btn.dataset.orig;},1200); })(this);"
+                    class="px-3 py-2 border rounded">
+                    Copy
+                </button>
+            </div>
+            <div class="text-xs mt-2">Sampaikan password ini ke user. Saat login, user akan diminta membuat password baru.</div>
+        </div>
+    @endif
 
 
     <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 mb-6">

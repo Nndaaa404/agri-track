@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -46,27 +47,6 @@ class UserController extends Controller
         ]);
     }
 
-    public function create()
-    {
-        return view('user.create');
-    }
-
-    public function store(Request $request)
-    {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:6|confirmed',
-            'role' => 'required|in:siswa,guru,admin',
-        ]);
-
-        $data['password'] = Hash::make($data['password']);
-
-        User::create($data);
-
-        return redirect()->route('user.index');
-    }
-
     public function edit(User $user)
     {
         return view('user.edit', compact('user'));
@@ -74,27 +54,31 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
-        $rules = [
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
+        // Admin is only allowed to change role (name/email are immutable here; password changes use reset flow)
+        $data = $request->validate([
             'role' => 'required|in:siswa,guru,admin',
-        ];
+        ]);
 
-        if ($request->filled('password')) {
-            $rules['password'] = 'nullable|string|min:6|confirmed';
-        }
-
-        $data = $request->validate($rules);
-
-        if ($request->filled('password')) {
-            $data['password'] = Hash::make($request->password);
-        } else {
-            unset($data['password']);
-        }
-
-        $user->update($data);
+        $user->update([
+            'role' => $data['role'],
+        ]);
 
         return redirect()->route('user.index');
+    }
+
+    public function resetPassword(Request $request, User $user)
+    {
+        $temporaryPassword = Str::password(12);
+
+        $user->forceFill([
+            'password' => Hash::make($temporaryPassword),
+            'must_change_password' => true,
+        ])->save();
+
+        return redirect()
+            ->route('user.index')
+            ->with('temporary_password', $temporaryPassword)
+            ->with('temporary_password_user', $user->email);
     }
 
     public function destroy(User $user)

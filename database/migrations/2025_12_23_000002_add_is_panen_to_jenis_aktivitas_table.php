@@ -13,9 +13,11 @@ class AddIsPanenToJenisAktivitasTable extends Migration
      */
     public function up()
     {
-        Schema::table('jenis_aktivitas', function (Blueprint $table) {
-            $table->boolean('is_panen')->default(false)->after('butuh_tanaman');
-        });
+        if (!Schema::hasColumn('jenis_aktivitas', 'is_panen')) {
+            Schema::table('jenis_aktivitas', function (Blueprint $table) {
+                $table->boolean('is_panen')->default(false)->after('butuh_tanaman');
+            });
+        }
     }
 
     /**
@@ -25,8 +27,10 @@ class AddIsPanenToJenisAktivitasTable extends Migration
      */
     public function down()
     {
-        Schema::table('jenis_aktivitas', function (Blueprint $table) {
-            $table->dropColumn('is_panen');
-        });
+        if (Schema::hasColumn('jenis_aktivitas', 'is_panen')) {
+            Schema::table('jenis_aktivitas', function (Blueprint $table) {
+                $table->dropColumn('is_panen');
+            });
+        }
     }
 }
