@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'openweathermap' => [
+        'key' => env('OPENWEATHERMAP_API_KEY'),
+        'lat' => env('OPENWEATHERMAP_LAT', '-6.8664'),
+        'lon' => env('OPENWEATHERMAP_LON', '107.5908'),
+        'cache_ttl' => env('OPENWEATHERMAP_CACHE_TTL', 600),
+    ],
+
 ];
