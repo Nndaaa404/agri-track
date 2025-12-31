@@ -158,29 +158,52 @@
             const jenisSelect = document.getElementById('jenis_aktivitas_id');
             const tanamanWrapper = document.getElementById('tanaman_wrapper');
             const panenWrapper = document.getElementById('panen_wrapper');
+            const tanamanSelect = document.getElementById('tanaman_id');
+            const jumlahPanenInput = document.querySelector('input[name="jumlah_panen"]');
+            const satuanSelect = document.querySelector('select[name="satuan"]');
 
-            const selected = jenisSelect.options[jenisSelect.selectedIndex];
-            if (!selected) return;
-            const butuh = selected.getAttribute('data-butuh') === '1';
-            const ispanen = selected.getAttribute('data-ispanen') === '1';
-
-            if (butuh) {
-                tanamanWrapper.style.display = '';
-            } else {
+            const selectedOption = jenisSelect.options[jenisSelect.selectedIndex];
+            
+            if (!selectedOption || !selectedOption.value) {
+                // Jika tidak ada yang dipilih, sembunyikan semua field opsional
                 tanamanWrapper.style.display = 'none';
-                document.getElementById('tanaman_id').value = '';
+                panenWrapper.style.display = 'none';
+                return;
             }
 
+            const butuh = selectedOption.getAttribute('data-butuh') === '1';
+            const ispanen = selectedOption.getAttribute('data-ispanen') === '1';
+
+            // Atur visibility field tanaman
+            if (butuh) {
+                tanamanWrapper.style.display = '';
+                tanamanSelect.removeAttribute('disabled');
+            } else {
+                tanamanWrapper.style.display = 'none';
+                tanamanSelect.value = '';
+                tanamanSelect.setAttribute('disabled', 'disabled');
+            }
+
+            // Atur visibility field panen
             if (ispanen) {
                 panenWrapper.style.display = '';
+                jumlahPanenInput.removeAttribute('disabled');
+                satuanSelect.removeAttribute('disabled');
             } else {
                 panenWrapper.style.display = 'none';
-                document.querySelector('input[name="jumlah_panen"]').value = '';
-                document.querySelector('select[name="satuan"]').value = '';
+                jumlahPanenInput.value = '';
+                satuanSelect.value = '';
+                jumlahPanenInput.setAttribute('disabled', 'disabled');
+                satuanSelect.setAttribute('disabled', 'disabled');
             }
         }
 
+        // Event listener untuk perubahan jenis aktivitas
         document.getElementById('jenis_aktivitas_id').addEventListener('change', refreshVisibility);
-        window.addEventListener('DOMContentLoaded', refreshVisibility);
+        
+        // Jalankan saat halaman dimuat untuk set initial state
+        window.addEventListener('DOMContentLoaded', function() {
+            refreshVisibility();
+        });
     </script>
 @endsection

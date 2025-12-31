@@ -8,11 +8,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
 {
-    /**
-     * Handle an incoming request.
-     *
-     * Usage: ->middleware('role:admin') or ->middleware('role:guru,admin')
-     */
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
         $user = $request->user();

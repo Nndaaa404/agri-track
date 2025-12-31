@@ -14,9 +14,13 @@ class AktivitasPraktikController extends Controller
 {
     public function index()
     {
-        $aktivitas = AktivitasPraktik::with(['jenisAktivitas', 'greenhouse', 'tanaman'])
-            ->orderBy('tanggal', 'desc')
-            ->get();
+        $query = AktivitasPraktik::with(['jenisAktivitas', 'greenhouse', 'tanaman', 'user']);
+
+        if (Auth::user()->role === 'siswa') {
+            $query->where('user_id', Auth::id());
+        }
+
+        $aktivitas = $query->orderBy('tanggal', 'desc')->get();
 
         $greenhouses = Greenhouse::orderBy('nama_greenhouse')->get();
         $jenisAktivitas = JenisAktivitas::orderBy('nama_aktivitas')->get();
@@ -32,8 +36,12 @@ class AktivitasPraktikController extends Controller
         $isPanen = $request->query('is_panen');
 
         $query = AktivitasPraktik::query()
-            ->with(['jenisAktivitas', 'greenhouse', 'tanaman'])
+            ->with(['jenisAktivitas', 'greenhouse', 'tanaman', 'user'])
             ->orderBy('tanggal', 'desc');
+
+        if (Auth::user()->role === 'siswa') {
+            $query->where('user_id', Auth::id());
+        }
 
         if ($term !== '') {
             $query->where(function ($q) use ($term) {
@@ -116,7 +124,6 @@ class AktivitasPraktikController extends Controller
                 $jumlahKg = $jumlahPanen / 1000;
             }
 
-            // Simpan hasil konversi agar semua panen bisa dijumlahkan (dalam kg)
             $data['jumlah_panen'] = $jumlahKg;
             $data['satuan'] = 'kg';
         } else {
@@ -138,6 +145,10 @@ class AktivitasPraktikController extends Controller
 
     public function edit(AktivitasPraktik $aktivitas)
     {
+        if (Auth::user()->role === 'siswa' && $aktivitas->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki akses untuk mengedit aktivitas ini.');
+        }
+
         $greenhouses = Greenhouse::all();
         $jenis = JenisAktivitas::all();
         $tanaman = Tanaman::all();
@@ -147,6 +158,10 @@ class AktivitasPraktikController extends Controller
 
     public function show(AktivitasPraktik $aktivitas)
     {
+        if (Auth::user()->role === 'siswa' && $aktivitas->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki akses untuk melihat aktivitas ini.');
+        }
+
         return view('aktivitas.show', compact('aktivitas'));
     }
 
@@ -207,7 +222,9 @@ class AktivitasPraktikController extends Controller
             $data['foto'] = $path;
         }
 
-        $data['user_id'] = Auth::id();
+        if (Auth::user()->role === 'siswa' && $aktivitas->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki akses untuk mengupdate aktivitas ini.');
+        }
 
         $aktivitas->update($data);
 
@@ -216,6 +233,10 @@ class AktivitasPraktikController extends Controller
 
     public function destroy(AktivitasPraktik $aktivitas)
     {
+        if (Auth::user()->role === 'siswa' && $aktivitas->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki akses untuk menghapus aktivitas ini.');
+        }
+
         $aktivitas->delete();
         return redirect()->route('aktivitas.index')->with('success', 'Aktivitas berhasil dihapus.');
     }

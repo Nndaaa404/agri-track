@@ -54,7 +54,6 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
-        // Admin is only allowed to change role (name/email are immutable here; password changes use reset flow)
         $data = $request->validate([
             'role' => 'required|in:siswa,guru,admin',
         ]);
