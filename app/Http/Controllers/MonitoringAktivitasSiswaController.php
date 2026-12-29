@@ -5,9 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\AktivitasPraktik;
 use App\Models\Greenhouse;
 use App\Models\JenisAktivitas;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 class MonitoringAktivitasSiswaController extends Controller
 {
@@ -16,124 +17,109 @@ class MonitoringAktivitasSiswaController extends Controller
     // sehingga tanggal invalid seperti "2026-02-31" bisa bergeser diam-diam menjadi "2026-03-03".
     private function parseDate(mixed $value): ?Carbon
     {
-        if (!is_string($value) || $value === '') {
+        if (!is_string($value)) {
+            return null;
+        }
+
+        $value = trim($value);
+
+        if ($value === '') {
             return null;
         }
 
         try {
             $parsed = Carbon::createFromFormat('Y-m-d', $value);
-
-            // Pastikan hasil parsing benar-benar sama dengan input asli (tolak tanggal yang bergeser).
-            if ($parsed && $parsed->format('Y-m-d') === $value) {
-                return $parsed->startOfDay();
-            }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return null;
         }
 
-        return null;
+        // Pastikan hasil parsing benar-benar sama dengan input asli (tolak tanggal yang bergeser).
+        return $parsed?->format('Y-m-d') === $value
+            ? $parsed->startOfDay()
+            : null;
     }
 
-    // [MR-02] Helper baru untuk membentuk label periode yang konsisten
-    // dan dipakai bersama oleh halaman monitoring, respons JSON search(), dan header PDF.
+    // [MR-02] Helper kecil untuk mengubah ID filter numerik menjadi integer atau null.
+    private function parseNullableInt(mixed $value): ?int
+    {
+        return is_numeric($value) ? (int) $value : null;
+    }
+
+    // [MR-02] Menormalkan rentang tanggal SATU KALI: parse ketat + tukar bila tanggal awal > akhir.
+    // Dipisah dari buildQuery() agar logika percabangan tetap sederhana (kompleksitas rendah).
+    private function normalizeDateRange(mixed $rawFrom, mixed $rawTo): array
+    {
+        $from = $this->parseDate($rawFrom);
+        $to = $this->parseDate($rawTo);
+
+        if ($from && $to && $from->greaterThan($to)) {
+            return [$to, $from];
+        }
+
+        return [$from, $to];
+    }
+
+    // [MR-02] Helper baru memakai match (menggantikan rangkaian if) untuk membentuk label periode
+    // yang konsisten di halaman monitoring, respons JSON search(), dan header PDF.
     private function formatPeriodeLabel(?Carbon $tanggalDari, ?Carbon $tanggalSampai): string
     {
-        if ($tanggalDari && $tanggalSampai) {
-            return $tanggalDari->format('d/m/Y') . ' - ' . $tanggalSampai->format('d/m/Y');
-        }
-
-        if ($tanggalDari) {
-            return 'Mulai ' . $tanggalDari->format('d/m/Y');
-        }
-
-        if ($tanggalSampai) {
-            return 'Sampai ' . $tanggalSampai->format('d/m/Y');
-        }
-
-        return 'Semua periode';
+        return match ([(bool) $tanggalDari, (bool) $tanggalSampai]) {
+            [true, true] => $tanggalDari->format('d/m/Y') . ' - ' . $tanggalSampai->format('d/m/Y'),
+            [true, false] => 'Mulai ' . $tanggalDari->format('d/m/Y'),
+            [false, true] => 'Sampai ' . $tanggalSampai->format('d/m/Y'),
+            default => 'Semua periode',
+        };
     }
 
     // [MR-02] Single Source of Truth untuk semua filter & normalisasi tanggal (dilakukan SATU KALI).
-    // Sebelum: buildQuery() menukar tanggal terbalik, sedangkan pdf() mengambil tanggal mentah dari Request.
-    // Sesudah: index(), search(), dan pdf() sama-sama menggunakan hasil array dari method ini.
+    // Sebelum: buildQuery() menukar tanggal terbalik (CCN = 15), sedangkan pdf() mengambil tanggal mentah dari Request.
+    // Sesudah: index(), search(), dan pdf() sama-sama menggunakan hasil array dari method ini (CCN = 1).
     private function normalizeFilters(Request $request): array
     {
-        $term = trim((string) $request->query('q', ''));
-        $greenhouseId = $request->query('greenhouse_id');
-        $jenisAktivitasId = $request->query('jenis_aktivitas_id');
-
-        $tanggalDari = $this->parseDate($request->query('tanggal_dari'));
-        $tanggalSampai = $this->parseDate($request->query('tanggal_sampai'));
-
-        // Jika pengguna memasukkan tanggal terbalik (mis. 20 Des - 10 Des), tukar satu kali di sini.
-        if ($tanggalDari && $tanggalSampai && $tanggalDari->greaterThan($tanggalSampai)) {
-            [$tanggalDari, $tanggalSampai] = [$tanggalSampai, $tanggalDari];
-        }
+        [$tanggalDari, $tanggalSampai] = $this->normalizeDateRange(
+            $request->query('tanggal_dari'),
+            $request->query('tanggal_sampai')
+        );
 
         return [
-            'q' => $term,
-            'greenhouse_id' => is_numeric($greenhouseId) ? (int) $greenhouseId : null,
-            'jenis_aktivitas_id' => is_numeric($jenisAktivitasId) ? (int) $jenisAktivitasId : null,
+            'q' => trim((string) $request->query('q', '')),
+            'greenhouse_id' => $this->parseNullableInt($request->query('greenhouse_id')),
+            'jenis_aktivitas_id' => $this->parseNullableInt($request->query('jenis_aktivitas_id')),
             'tanggal_dari' => $tanggalDari?->toDateString(),
             'tanggal_sampai' => $tanggalSampai?->toDateString(),
             'periode_label' => $this->formatPeriodeLabel($tanggalDari, $tanggalSampai),
         ];
     }
 
-    // [MR-02] Parameter diubah dari (Request $request) menjadi (array $filters).
-    // Sebelum: method ini mencampur pembacaan request, parsing/tukar tanggal, dan penyusunan query.
-    // Sesudah: fokus murni menyusun query database dari filter yang sudah dinormalisasi.
-    private function buildQuery(array $filters)
+    // [MR-02] Pencarian teks dipisah ke helper tersendiri agar buildQuery() tetap ringkas dan mudah dibaca.
+    private function applySearchTerm(Builder $query, string $term): void
     {
-        $term = $filters['q'];
-        $greenhouseId = $filters['greenhouse_id'];
-        $jenisAktivitasId = $filters['jenis_aktivitas_id'];
-        $tanggalDari = $filters['tanggal_dari'];
-        $tanggalSampai = $filters['tanggal_sampai'];
+        $query->where(function (Builder $q) use ($term) {
+            $q->where('deskripsi', 'like', "%{$term}%")
+                ->orWhereHas('user', function (Builder $u) use ($term) {
+                    $u->where('name', 'like', "%{$term}%")
+                        ->orWhere('email', 'like', "%{$term}%");
+                })
+                ->orWhereHas('jenisAktivitas', fn (Builder $ja) => $ja->where('nama_aktivitas', 'like', "%{$term}%"))
+                ->orWhereHas('greenhouse', fn (Builder $gh) => $gh->where('nama_greenhouse', 'like', "%{$term}%"))
+                ->orWhereHas('tanaman', fn (Builder $t) => $t->where('nama_tanaman', 'like', "%{$term}%"));
+        });
+    }
 
-        $query = AktivitasPraktik::query()
+    // [MR-02] Kompleksitas disederhanakan drastis dari 15 (baseline) menjadi 1 dengan Laravel when().
+    // Sebelum: mencampur pembacaan request, parsing/tukar tanggal, dan 8+ blok if.
+    // Sesudah: fokus murni menyusun query database dari $filters yang sudah dinormalisasi.
+    private function buildQuery(array $filters): Builder
+    {
+        return AktivitasPraktik::query()
             ->with(['user', 'jenisAktivitas', 'greenhouse', 'tanaman'])
-            ->whereHas('user', function ($q) {
-                $q->where('role', 'siswa');
-            })
+            ->whereHas('user', fn (Builder $q) => $q->where('role', 'siswa'))
+            ->when($filters['q'] !== '', fn (Builder $q) => $this->applySearchTerm($q, $filters['q']))
+            ->when($filters['greenhouse_id'] !== null, fn (Builder $q) => $q->where('greenhouse_id', $filters['greenhouse_id']))
+            ->when($filters['jenis_aktivitas_id'] !== null, fn (Builder $q) => $q->where('jenis_aktivitas_id', $filters['jenis_aktivitas_id']))
+            ->when($filters['tanggal_dari'] !== null, fn (Builder $q) => $q->whereDate('tanggal', '>=', $filters['tanggal_dari']))
+            ->when($filters['tanggal_sampai'] !== null, fn (Builder $q) => $q->whereDate('tanggal', '<=', $filters['tanggal_sampai']))
             ->orderByDesc('tanggal');
-
-        if ($term !== '') {
-            $query->where(function ($q) use ($term) {
-                $q->where('deskripsi', 'like', "%{$term}%")
-                    ->orWhereHas('user', function ($u) use ($term) {
-                        $u->where('name', 'like', "%{$term}%")
-                            ->orWhere('email', 'like', "%{$term}%");
-                    })
-                    ->orWhereHas('jenisAktivitas', function ($ja) use ($term) {
-                        $ja->where('nama_aktivitas', 'like', "%{$term}%");
-                    })
-                    ->orWhereHas('greenhouse', function ($gh) use ($term) {
-                        $gh->where('nama_greenhouse', 'like', "%{$term}%");
-                    })
-                    ->orWhereHas('tanaman', function ($t) use ($term) {
-                        $t->where('nama_tanaman', 'like', "%{$term}%");
-                    });
-            });
-        }
-
-        if ($greenhouseId !== null) {
-            $query->where('greenhouse_id', $greenhouseId);
-        }
-
-        if ($jenisAktivitasId !== null) {
-            $query->where('jenis_aktivitas_id', $jenisAktivitasId);
-        }
-
-        if ($tanggalDari !== null) {
-            $query->whereDate('tanggal', '>=', $tanggalDari);
-        }
-
-        if ($tanggalSampai !== null) {
-            $query->whereDate('tanggal', '<=', $tanggalSampai);
-        }
-
-        return $query;
     }
 
     public function index(Request $request)
