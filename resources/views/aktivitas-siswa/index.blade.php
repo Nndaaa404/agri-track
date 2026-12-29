@@ -8,7 +8,18 @@
             <h1 class="text-2xl font-semibold tracking-tight text-gray-800">Monitoring Aktivitas Siswa</h1>
             <p class="text-sm text-gray-500 mt-1">Pantau dan analisis semua aktivitas praktikum siswa secara real-time</p>
         </div>
-        <a id="printPdfBtn" href="{{ route('monitoring.aktivitas-siswa.pdf') }}"
+        {{-- [MR-02] Sebelum: tombol Export PDF tidak membawa filter awal saat halaman dibuka dengan query string.
+             Sesudah: query tombol PDF dibangun dari $filters hasil normalisasi controller (tanggal terbalik sudah rapi). --}}
+        @php
+            $initialPdfParams = array_filter([
+                'q' => $filters['q'],
+                'greenhouse_id' => $filters['greenhouse_id'],
+                'jenis_aktivitas_id' => $filters['jenis_aktivitas_id'],
+                'tanggal_dari' => $filters['tanggal_dari'],
+                'tanggal_sampai' => $filters['tanggal_sampai'],
+            ], fn ($v) => $v !== null && $v !== '');
+        @endphp
+        <a id="printPdfBtn" href="{{ route('monitoring.aktivitas-siswa.pdf', $initialPdfParams) }}"
             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 text-white font-medium shadow-sm border border-emerald-700/30 hover:bg-emerald-700 transition">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -91,6 +102,14 @@
         </div>
     </div>
 
+    {{-- [MR-02] Penambahan baru: menampilkan periode aktif hasil normalisasi agar konsisten dengan hasil query & PDF. --}}
+    <div class="flex items-center justify-between mb-3 px-1">
+        <p class="text-sm text-gray-600">
+            Periode aktif:
+            <span id="periodeLabel" class="font-semibold text-gray-800">{{ $filters['periode_label'] }}</span>
+        </p>
+    </div>
+
     <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
         <table class="w-full">
             <thead class="bg-gray-50 border-b border-gray-200">
@@ -119,6 +138,7 @@
             const tanggalSampai = document.getElementById('aktivitasTanggalSampai');
             const tbody = document.getElementById('aktivitasSiswaTbody');
             const printBtn = document.getElementById('printPdfBtn');
+            const periodeLabel = document.getElementById('periodeLabel');
 
             if (!input || !greenhouse || !jenis || !tbody) return;
 
@@ -132,10 +152,6 @@
                 if (tanggalDari.value !== '') params.set('tanggal_dari', tanggalDari.value);
                 if (tanggalSampai.value !== '') params.set('tanggal_sampai', tanggalSampai.value);
 
-                if (printBtn) {
-                    printBtn.href = @json(route('monitoring.aktivitas-siswa.pdf')) + (params.toString() ? ('?' + params.toString()) : '');
-                }
-
                 try {
                     const res = await fetch(@json(route('monitoring.aktivitas-siswa.search')) + '?' + params.toString(), {
                         headers: {
@@ -147,6 +163,23 @@
                     if (res.ok) {
                         const data = await res.json();
                         tbody.innerHTML = data.html;
+
+                        // [MR-02] Perbarui teks "Periode aktif" berdasarkan hasil normalisasi dari server.
+                        if (periodeLabel && data.periode_label) {
+                            periodeLabel.textContent = data.periode_label;
+                        }
+
+                        // [MR-02] Sebelum: link PDF langsung memakai input tanggal mentah dari form.
+                        // Sesudah: link PDF memakai data.tanggal_dari & data.tanggal_sampai yang sudah dinormalisasi server.
+                        if (printBtn) {
+                            const pdfParams = new URLSearchParams();
+                            if (input.value.trim() !== '') pdfParams.set('q', input.value.trim());
+                            if (greenhouse.value !== '') pdfParams.set('greenhouse_id', greenhouse.value);
+                            if (jenis.value !== '') pdfParams.set('jenis_aktivitas_id', jenis.value);
+                            if (data.tanggal_dari) pdfParams.set('tanggal_dari', data.tanggal_dari);
+                            if (data.tanggal_sampai) pdfParams.set('tanggal_sampai', data.tanggal_sampai);
+                            printBtn.href = @json(route('monitoring.aktivitas-siswa.pdf')) + (pdfParams.toString() ? ('?' + pdfParams.toString()) : '');
+                        }
                     }
                 } catch (error) {
                     console.error('Search error:', error);
