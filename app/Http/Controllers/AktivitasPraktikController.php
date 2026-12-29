@@ -10,9 +10,14 @@ use App\Models\Tanaman;
 use App\Rules\HarvestWeight;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use App\Services\HarvestConversionService;
 
 class AktivitasPraktikController extends Controller
 {
+    public function __construct(
+        private readonly HarvestConversionService $harvestConversionService
+    ) {}
+
     public function index()
     {
         $query = AktivitasPraktik::with(['jenisAktivitas', 'greenhouse', 'tanaman', 'user']);
@@ -111,26 +116,14 @@ class AktivitasPraktikController extends Controller
 
         $data = $request->validate($rules);
 
-        if ($jenis && $jenis->is_panen) {
-            $jumlahPanen = (float) $data['jumlah_panen'];
-            $satuan = strtolower((string) $data['satuan']);
-
-            $jumlahKg = null;
-
-            if ($satuan === 'kg') {
-                $jumlahKg = $jumlahPanen;
-            } elseif ($satuan === 'ons') {
-                $jumlahKg = $jumlahPanen * 0.1;
-            } elseif ($satuan === 'g') {
-                $jumlahKg = $jumlahPanen / 1000;
-            }
-
-            $data['jumlah_panen'] = $jumlahKg;
-            $data['satuan'] = 'kg';
-        } else {
-            $data['jumlah_panen'] = null;
-            $data['satuan'] = null;
-        }
+        $data = array_merge(
+            $data,
+            $this->harvestConversionService->normalize(
+                (bool) ($jenis && $jenis->is_panen),
+                $data['jumlah_panen'] ?? null,
+                $data['satuan'] ?? null
+            )
+        );
 
         if ($request->hasFile('foto')) {
             $path = $request->file('foto')->store('aktivitas_foto', 'public');
@@ -194,26 +187,14 @@ class AktivitasPraktikController extends Controller
 
         $data = $request->validate($rules);
 
-        if ($jenis && $jenis->is_panen) {
-            $jumlahPanen = (float) $data['jumlah_panen'];
-            $satuan = strtolower((string) $data['satuan']);
-
-            $jumlahKg = null;
-
-            if ($satuan === 'kg') {
-                $jumlahKg = $jumlahPanen;
-            } elseif ($satuan === 'ons') {
-                $jumlahKg = $jumlahPanen * 0.1;
-            } elseif ($satuan === 'g') {
-                $jumlahKg = $jumlahPanen / 1000;
-            }
-
-            $data['jumlah_panen'] = $jumlahKg;
-            $data['satuan'] = 'kg';
-        } else {
-            $data['jumlah_panen'] = null;
-            $data['satuan'] = null;
-        }
+        $data = array_merge(
+            $data,
+            $this->harvestConversionService->normalize(
+                (bool) ($jenis && $jenis->is_panen),
+                $data['jumlah_panen'] ?? null,
+                $data['satuan'] ?? null
+            )
+        );
 
         if ($request->hasFile('foto')) {
             if ($aktivitas->foto && Storage::disk('public')->exists($aktivitas->foto)) {
