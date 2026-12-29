@@ -141,6 +141,13 @@
                 <td><span class="label">Total Data:</span></td>
                 <td>{{ $aktivitas->count() }} records</td>
             </tr>
+            {{-- [MR-02] Penambahan baru: menampilkan periode hasil normalisasi yang sama dengan halaman monitoring. --}}
+            <tr>
+                <td><span class="label">Periode:</span></td>
+                <td>{{ $filters['periode_label'] }}</td>
+            </tr>
+            {{-- [MR-02] Nilai $filters['tanggal_dari'] & ['tanggal_sampai'] kini berasal dari normalizeFilters(),
+                 bukan input mentah Request seperti sebelumnya. --}}
             @if ($filters['q'] || $filters['greenhouse_id'] || $filters['jenis_aktivitas_id'] || $filters['tanggal_dari'] || $filters['tanggal_sampai'])
                 <tr>
                     <td><span class="label">Filter:</span></td>
