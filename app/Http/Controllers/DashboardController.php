@@ -12,9 +12,11 @@ use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
+    public function __construct(private OpenWeatherMapService $weather) {}
+
     public function index()
     {
-        $weatherCurrent = app(OpenWeatherMapService::class)->getCurrentWeather();
+        $weatherCurrent = $this->weather->getCurrentWeather();
 
         $user = Auth::user();
         $dashboardRole = $user?->role;
