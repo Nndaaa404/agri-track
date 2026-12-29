@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
 use App\Models\Greenhouse;
@@ -26,8 +27,18 @@ class AktivitasPraktik extends Model
 
     protected $casts = [
         'tanggal' => 'date',
-        'jumlah_panen' => 'decimal:2',
+        'jumlah_panen' => 'decimal:3',
     ];
+
+    /**
+     * Berat panen untuk ditampilkan, tiga desimal dengan koma: "0,125".
+     */
+    protected function jumlahPanenTampil(): Attribute
+    {
+        return Attribute::get(fn () => $this->jumlah_panen === null
+            ? null
+            : number_format((float) $this->jumlah_panen, 3, ',', '.'));
+    }
 
     public function user()
     {

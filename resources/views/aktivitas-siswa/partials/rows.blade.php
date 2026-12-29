@@ -5,9 +5,9 @@
         <td class="px-6 py-4 text-sm text-gray-900">{{ optional($a->jenisAktivitas)->nama_aktivitas ?? '-' }}</td>
         <td class="px-6 py-4 text-sm text-gray-900">{{ optional($a->greenhouse)->nama_greenhouse ?? '-' }}</td>
         <td class="px-6 py-4 text-sm text-gray-900">{{ optional($a->tanaman)->nama_tanaman ?? '-' }}</td>
-        <td class="px-6 py-4 text-sm text-gray-900">
+        <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">
             @if (optional($a->jenisAktivitas)->is_panen && $a->jumlah_panen !== null)
-                {{ $a->jumlah_panen }} kg
+                {{ $a->jumlah_panen_tampil }} kg
             @else
                 -
             @endif

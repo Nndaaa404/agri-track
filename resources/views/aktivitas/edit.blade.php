@@ -98,7 +98,7 @@
             <div id="panen_wrapper" class="grid grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah Panen</label>
-                    <input type="number" name="jumlah_panen" step="0.01" value="{{ old('jumlah_panen', $aktivitas->jumlah_panen) }}"
+                    <input type="number" name="jumlah_panen" step="0.001" min="0" value="{{ old('jumlah_panen', $aktivitas->jumlah_panen) }}"
                         class="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/60 focus:border-emerald-500/60"
                         placeholder="kg">
                 </div>

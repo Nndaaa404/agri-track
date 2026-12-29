@@ -7,6 +7,7 @@ use App\Models\AktivitasPraktik;
 use App\Models\Greenhouse;
 use App\Models\JenisAktivitas;
 use App\Models\Tanaman;
+use App\Rules\HarvestWeight;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
@@ -101,7 +102,7 @@ class AktivitasPraktikController extends Controller
         }
 
         if ($jenis && $jenis->is_panen) {
-            $rules['jumlah_panen'] = 'required|numeric';
+            $rules['jumlah_panen'] = ['bail', 'required', 'numeric', new HarvestWeight($request->input('satuan'))];
             $rules['satuan'] = 'required|in:kg,ons,g';
         } else {
             $rules['jumlah_panen'] = 'nullable|numeric';
@@ -184,7 +185,7 @@ class AktivitasPraktikController extends Controller
         }
 
         if ($jenis && $jenis->is_panen) {
-            $rules['jumlah_panen'] = 'required|numeric';
+            $rules['jumlah_panen'] = ['bail', 'required', 'numeric', new HarvestWeight($request->input('satuan'))];
             $rules['satuan'] = 'required|in:kg,ons,g';
         } else {
             $rules['jumlah_panen'] = 'nullable|numeric';

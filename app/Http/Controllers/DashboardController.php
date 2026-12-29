@@ -20,7 +20,7 @@ class DashboardController extends Controller
         $dashboardRole = $user?->role;
 
         $formatKg = function ($value) {
-            $formatted = number_format((float) $value, 2, ',', '.');
+            $formatted = number_format((float) $value, 3, ',', '.');
             return rtrim(rtrim($formatted, '0'), ',');
         };
 
