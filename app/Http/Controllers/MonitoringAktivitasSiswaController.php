@@ -11,13 +11,85 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class MonitoringAktivitasSiswaController extends Controller
 {
-    private function buildQuery(Request $request)
+    // [MR-02] Helper baru untuk validasi format tanggal secara ketat (Y-m-d).
+    // Sebelum: validasi dilakukan langsung di dalam buildQuery() tanpa cek kecocokan string,
+    // sehingga tanggal invalid seperti "2026-02-31" bisa bergeser diam-diam menjadi "2026-03-03".
+    private function parseDate(mixed $value): ?Carbon
+    {
+        if (!is_string($value) || $value === '') {
+            return null;
+        }
+
+        try {
+            $parsed = Carbon::createFromFormat('Y-m-d', $value);
+
+            // Pastikan hasil parsing benar-benar sama dengan input asli (tolak tanggal yang bergeser).
+            if ($parsed && $parsed->format('Y-m-d') === $value) {
+                return $parsed->startOfDay();
+            }
+        } catch (\Throwable $e) {
+            return null;
+        }
+
+        return null;
+    }
+
+    // [MR-02] Helper baru untuk membentuk label periode yang konsisten
+    // dan dipakai bersama oleh halaman monitoring, respons JSON search(), dan header PDF.
+    private function formatPeriodeLabel(?Carbon $tanggalDari, ?Carbon $tanggalSampai): string
+    {
+        if ($tanggalDari && $tanggalSampai) {
+            return $tanggalDari->format('d/m/Y') . ' - ' . $tanggalSampai->format('d/m/Y');
+        }
+
+        if ($tanggalDari) {
+            return 'Mulai ' . $tanggalDari->format('d/m/Y');
+        }
+
+        if ($tanggalSampai) {
+            return 'Sampai ' . $tanggalSampai->format('d/m/Y');
+        }
+
+        return 'Semua periode';
+    }
+
+    // [MR-02] Single Source of Truth untuk semua filter & normalisasi tanggal (dilakukan SATU KALI).
+    // Sebelum: buildQuery() menukar tanggal terbalik, sedangkan pdf() mengambil tanggal mentah dari Request.
+    // Sesudah: index(), search(), dan pdf() sama-sama menggunakan hasil array dari method ini.
+    private function normalizeFilters(Request $request): array
     {
         $term = trim((string) $request->query('q', ''));
         $greenhouseId = $request->query('greenhouse_id');
         $jenisAktivitasId = $request->query('jenis_aktivitas_id');
-        $tanggalDariRaw = $request->query('tanggal_dari');
-        $tanggalSampaiRaw = $request->query('tanggal_sampai');
+
+        $tanggalDari = $this->parseDate($request->query('tanggal_dari'));
+        $tanggalSampai = $this->parseDate($request->query('tanggal_sampai'));
+
+        // Jika pengguna memasukkan tanggal terbalik (mis. 20 Des - 10 Des), tukar satu kali di sini.
+        if ($tanggalDari && $tanggalSampai && $tanggalDari->greaterThan($tanggalSampai)) {
+            [$tanggalDari, $tanggalSampai] = [$tanggalSampai, $tanggalDari];
+        }
+
+        return [
+            'q' => $term,
+            'greenhouse_id' => is_numeric($greenhouseId) ? (int) $greenhouseId : null,
+            'jenis_aktivitas_id' => is_numeric($jenisAktivitasId) ? (int) $jenisAktivitasId : null,
+            'tanggal_dari' => $tanggalDari?->toDateString(),
+            'tanggal_sampai' => $tanggalSampai?->toDateString(),
+            'periode_label' => $this->formatPeriodeLabel($tanggalDari, $tanggalSampai),
+        ];
+    }
+
+    // [MR-02] Parameter diubah dari (Request $request) menjadi (array $filters).
+    // Sebelum: method ini mencampur pembacaan request, parsing/tukar tanggal, dan penyusunan query.
+    // Sesudah: fokus murni menyusun query database dari filter yang sudah dinormalisasi.
+    private function buildQuery(array $filters)
+    {
+        $term = $filters['q'];
+        $greenhouseId = $filters['greenhouse_id'];
+        $jenisAktivitasId = $filters['jenis_aktivitas_id'];
+        $tanggalDari = $filters['tanggal_dari'];
+        $tanggalSampai = $filters['tanggal_sampai'];
 
         $query = AktivitasPraktik::query()
             ->with(['user', 'jenisAktivitas', 'greenhouse', 'tanaman'])
@@ -45,43 +117,20 @@ class MonitoringAktivitasSiswaController extends Controller
             });
         }
 
-        if (is_numeric($greenhouseId)) {
-            $query->where('greenhouse_id', (int) $greenhouseId);
+        if ($greenhouseId !== null) {
+            $query->where('greenhouse_id', $greenhouseId);
         }
 
-        if (is_numeric($jenisAktivitasId)) {
-            $query->where('jenis_aktivitas_id', (int) $jenisAktivitasId);
+        if ($jenisAktivitasId !== null) {
+            $query->where('jenis_aktivitas_id', $jenisAktivitasId);
         }
 
-        $tanggalDari = null;
-        $tanggalSampai = null;
-
-        if (is_string($tanggalDariRaw) && $tanggalDariRaw !== '') {
-            try {
-                $tanggalDari = Carbon::createFromFormat('Y-m-d', $tanggalDariRaw)->startOfDay();
-            } catch (\Throwable $e) {
-                $tanggalDari = null;
-            }
+        if ($tanggalDari !== null) {
+            $query->whereDate('tanggal', '>=', $tanggalDari);
         }
 
-        if (is_string($tanggalSampaiRaw) && $tanggalSampaiRaw !== '') {
-            try {
-                $tanggalSampai = Carbon::createFromFormat('Y-m-d', $tanggalSampaiRaw)->startOfDay();
-            } catch (\Throwable $e) {
-                $tanggalSampai = null;
-            }
-        }
-
-        if ($tanggalDari && $tanggalSampai && $tanggalDari->greaterThan($tanggalSampai)) {
-            [$tanggalDari, $tanggalSampai] = [$tanggalSampai, $tanggalDari];
-        }
-
-        if ($tanggalDari) {
-            $query->whereDate('tanggal', '>=', $tanggalDari->toDateString());
-        }
-
-        if ($tanggalSampai) {
-            $query->whereDate('tanggal', '<=', $tanggalSampai->toDateString());
+        if ($tanggalSampai !== null) {
+            $query->whereDate('tanggal', '<=', $tanggalSampai);
         }
 
         return $query;
@@ -89,20 +138,29 @@ class MonitoringAktivitasSiswaController extends Controller
 
     public function index(Request $request)
     {
-        $aktivitas = $this->buildQuery($request)->get();
+        // [MR-02] Normalisasi filter satu kali, lalu kirim $filters ke view agar label periode
+        // dan tautan awal tombol Export PDF memakai rentang tanggal yang sudah dinormalisasi.
+        $filters = $this->normalizeFilters($request);
+        $aktivitas = $this->buildQuery($filters)->get();
 
         $greenhouses = Greenhouse::orderBy('nama_greenhouse')->get();
         $jenisAktivitas = JenisAktivitas::orderBy('nama_aktivitas')->get();
 
-        return view('aktivitas-siswa.index', compact('aktivitas', 'greenhouses', 'jenisAktivitas'));
+        return view('aktivitas-siswa.index', compact('aktivitas', 'greenhouses', 'jenisAktivitas', 'filters'));
     }
 
     public function search(Request $request)
     {
-        $aktivitas = $this->buildQuery($request)->get();
+        // [MR-02] Selain HTML baris tabel, kembalikan periode_label dan tanggal hasil normalisasi
+        // supaya JS bisa memperbarui teks periode aktif & link Export PDF secara sinkron.
+        $filters = $this->normalizeFilters($request);
+        $aktivitas = $this->buildQuery($filters)->get();
 
         return response()->json([
             'html' => view('aktivitas-siswa.partials.rows', compact('aktivitas'))->render(),
+            'periode_label' => $filters['periode_label'],
+            'tanggal_dari' => $filters['tanggal_dari'],
+            'tanggal_sampai' => $filters['tanggal_sampai'],
         ]);
     }
 
@@ -119,15 +177,11 @@ class MonitoringAktivitasSiswaController extends Controller
 
     public function pdf(Request $request)
     {
-        $aktivitas = $this->buildQuery($request)->get();
-
-        $filters = [
-            'q' => trim((string) $request->query('q', '')),
-            'greenhouse_id' => $request->query('greenhouse_id'),
-            'jenis_aktivitas_id' => $request->query('jenis_aktivitas_id'),
-            'tanggal_dari' => $request->query('tanggal_dari'),
-            'tanggal_sampai' => $request->query('tanggal_sampai'),
-        ];
+        // [MR-02] Perbaikan bug utama:
+        // Sebelum: $filters dibangun ulang dari $request->query(...) mentah sehingga tanggal terbalik tidak ikut tertukar di PDF.
+        // Sesudah: $filters yang dikirim ke template PDF sama persis dengan $filters yang dipakai buildQuery().
+        $filters = $this->normalizeFilters($request);
+        $aktivitas = $this->buildQuery($filters)->get();
 
         $generatedAt = now();
 
