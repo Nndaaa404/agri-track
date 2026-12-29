@@ -194,7 +194,7 @@
                     </td>
                     <td>
                         @if ($a->jenisAktivitas?->is_panen)
-                            <span class="badge badge-panen">{{ $a->jumlah_panen }} kg</span>
+                            <span class="badge badge-panen">{{ $a->jumlah_panen_tampil }} kg</span>
                         @else
                             <span class="text-gray">-</span>
                         @endif

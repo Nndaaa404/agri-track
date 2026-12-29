@@ -41,7 +41,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Jumlah Panen (kg)</label>
                         <div class="text-sm text-gray-900 bg-gray-50 px-3 py-2 rounded-lg">
-                            {{ $aktivitas->jumlah_panen ?? '-' }} kg</div>
+                            {{ $aktivitas->jumlah_panen_tampil ?? '-' }} kg</div>
                     </div>
                 @endif
             </div>
