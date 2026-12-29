@@ -339,3 +339,39 @@ it('berjalan normal tanpa filter tanggal dan mempertahankan filter lain', functi
         return $aktivitas->pluck('id')->all() === [$fx['inRangeMid']->id];
     });
 });
+
+// Skenario tambahan (edge case): hanya tanggal akhir diisi dan input tanggal invalid (mis. 2026-02-31)
+// harus ditangani aman tanpa bergeser ke tanggal lain atau memicu error.
+it('menangani hanya tanggal akhir dan mengabaikan format tanggal tidak valid', function () {
+    $fx = seedMonitoringFixture();
+
+    $endOnlyResponse = $this->actingAs($fx['guru'])->get(route('monitoring.aktivitas-siswa.index', [
+        'tanggal_sampai' => '2026-12-10',
+    ]));
+
+    $endOnlyResponse->assertOk();
+    $endOnlyResponse->assertViewHas('filters', function (array $filters) {
+        return $filters['tanggal_dari'] === null
+            && $filters['tanggal_sampai'] === '2026-12-10'
+            && $filters['periode_label'] === 'Sampai 10/12/2026';
+    });
+    $endOnlyResponse->assertViewHas('aktivitas', function ($aktivitas) use ($fx) {
+        return $aktivitas->pluck('id')->all() === [
+            $fx['inRangeStart']->id,
+            $fx['beforeRange']->id,
+        ];
+    });
+
+    $invalidDateResponse = $this->actingAs($fx['guru'])->get(route('monitoring.aktivitas-siswa.index', [
+        'tanggal_dari' => '2026-02-31',
+        'tanggal_sampai' => 'bukan-tanggal',
+    ]));
+
+    $invalidDateResponse->assertOk();
+    $invalidDateResponse->assertViewHas('filters', function (array $filters) {
+        return $filters['tanggal_dari'] === null
+            && $filters['tanggal_sampai'] === null
+            && $filters['periode_label'] === 'Semua periode';
+    });
+    $invalidDateResponse->assertViewHas('aktivitas', fn ($aktivitas) => $aktivitas->count() === 5);
+});
