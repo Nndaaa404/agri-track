@@ -3,6 +3,9 @@
 // [MR-07] Feature test perilaku query monitoring siswa memakai data AT26.
 // Tes ini mengunci hasil sebelum Extract Class agar refactoring tidak mengubah perilaku.
 
+use App\Models\AktivitasPraktik;
+use App\Models\Greenhouse;
+use App\Models\JenisAktivitas;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Database\Seeders\AktivitasPraktikSeeder;
@@ -110,6 +113,29 @@ function mr07InspectMonitoringEndpoints($test, User $user, array $params): array
     ];
 }
 
+function mr07InspectIndexSearch($test, User $user, array $params): array
+{
+    $indexResponse = $test->actingAs($user)->get(route('monitoring.aktivitas-siswa.index', $params));
+    $indexResponse->assertOk();
+
+    $summary = mr07SummarizeActivities($indexResponse->viewData('aktivitas'));
+
+    $searchResponse = $test->actingAs($user)->getJson(route('monitoring.aktivitas-siswa.search', $params));
+    $searchResponse->assertOk();
+
+    return [
+        'filters' => $indexResponse->viewData('filters'),
+        'ids' => $summary['ids'],
+        'count' => $summary['count'],
+        'grams' => $summary['grams'],
+        'dates' => $summary['dates'],
+        'index_detail_ids' => mr07MonitoringDetailIds($indexResponse->getContent()),
+        'search_detail_ids' => mr07MonitoringDetailIds((string) $searchResponse->json('html')),
+        'search_periode_label' => $searchResponse->json('periode_label'),
+        'index_html' => $indexResponse->getContent(),
+    ];
+}
+
 it('AT26 periode 10-20 Desember 2026 menghasilkan 21 baris dan 4,45 kg konsisten di index, search, dan pdf', function () {
     $guru = mr07Guru();
 
@@ -180,4 +206,148 @@ it('AT26 periode terbalik 20-10 Desember 2026 menghasilkan data yang identik den
         ->and($reversed['pdf']['filters']['tanggal_sampai'])->toBe('2026-12-20')
         ->and($reversed['pdf']['filters']['periode_label'])->toBe('10/12/2026 - 20/12/2026')
         ->and($reversed['pdf']['aktivitas']['ids'])->toBe($ordered['index']['ids']);
+});
+
+it('memfilter pencarian nama, greenhouse, jenis aktivitas, dan kombinasi filter pada AT26', function () {
+    $guru = mr07Guru();
+    $ahmad = User::where('email', 'ahmad@agritrack.com')->firstOrFail();
+    $ghCabai = Greenhouse::where('nama_greenhouse', 'Greenhouse D - Cabai')->firstOrFail();
+    $jenisPanen = JenisAktivitas::where('nama_aktivitas', 'Panen')->firstOrFail();
+
+    // Pencarian nama siswa.
+    $byName = mr07InspectIndexSearch($this, $guru, ['q' => 'Ahmad']);
+    $expectedNameIds = AktivitasPraktik::where('user_id', $ahmad->id)
+        ->orderBy('id')
+        ->pluck('id')
+        ->map(fn ($id) => (int) $id)
+        ->all();
+
+    expect($byName['filters']['q'])->toBe('Ahmad')
+        ->and($byName['count'])->toBe(20)
+        ->and(collect($byName['ids'])->sort()->values()->all())->toBe($expectedNameIds)
+        ->and($byName['index_detail_ids'])->toBe($byName['ids'])
+        ->and($byName['search_detail_ids'])->toBe($byName['ids']);
+
+    // Filter greenhouse.
+    $byGreenhouse = mr07InspectIndexSearch($this, $guru, ['greenhouse_id' => $ghCabai->id]);
+    $expectedGreenhouseIds = AktivitasPraktik::where('greenhouse_id', $ghCabai->id)
+        ->whereHas('user', fn ($query) => $query->where('role', 'siswa'))
+        ->orderBy('id')
+        ->pluck('id')
+        ->map(fn ($id) => (int) $id)
+        ->all();
+
+    expect($byGreenhouse['filters']['greenhouse_id'])->toBe($ghCabai->id)
+        ->and($byGreenhouse['count'])->toBe(count($expectedGreenhouseIds))
+        ->and(collect($byGreenhouse['ids'])->sort()->values()->all())->toBe($expectedGreenhouseIds)
+        ->and($byGreenhouse['index_detail_ids'])->toBe($byGreenhouse['ids'])
+        ->and($byGreenhouse['search_detail_ids'])->toBe($byGreenhouse['ids']);
+
+    // Filter jenis aktivitas panen.
+    $byJenis = mr07InspectIndexSearch($this, $guru, ['jenis_aktivitas_id' => $jenisPanen->id]);
+    $expectedJenisIds = AktivitasPraktik::where('jenis_aktivitas_id', $jenisPanen->id)
+        ->whereHas('user', fn ($query) => $query->where('role', 'siswa'))
+        ->orderBy('id')
+        ->pluck('id')
+        ->map(fn ($id) => (int) $id)
+        ->all();
+
+    expect($byJenis['filters']['jenis_aktivitas_id'])->toBe($jenisPanen->id)
+        ->and($byJenis['count'])->toBe(15)
+        ->and(collect($byJenis['ids'])->sort()->values()->all())->toBe($expectedJenisIds)
+        ->and($byJenis['index_detail_ids'])->toBe($byJenis['ids'])
+        ->and($byJenis['search_detail_ids'])->toBe($byJenis['ids']);
+
+    // Kombinasi pencarian nama + greenhouse + jenis aktivitas + tanggal terbalik.
+    $sample = AktivitasPraktik::with(['user', 'greenhouse', 'jenisAktivitas'])
+        ->whereHas('user', fn ($query) => $query->where('role', 'siswa'))
+        ->whereDate('tanggal', '>=', '2026-12-10')
+        ->whereDate('tanggal', '<=', '2026-12-20')
+        ->orderBy('id')
+        ->firstOrFail();
+
+    $combined = mr07InspectIndexSearch($this, $guru, [
+        'q' => $sample->user->name,
+        'greenhouse_id' => $sample->greenhouse_id,
+        'jenis_aktivitas_id' => $sample->jenis_aktivitas_id,
+        'tanggal_dari' => '2026-12-20',
+        'tanggal_sampai' => '2026-12-10',
+    ]);
+
+    $expectedCombinedIds = AktivitasPraktik::where('user_id', $sample->user_id)
+        ->where('greenhouse_id', $sample->greenhouse_id)
+        ->where('jenis_aktivitas_id', $sample->jenis_aktivitas_id)
+        ->whereDate('tanggal', '>=', '2026-12-10')
+        ->whereDate('tanggal', '<=', '2026-12-20')
+        ->orderBy('id')
+        ->pluck('id')
+        ->map(fn ($id) => (int) $id)
+        ->all();
+
+    expect($combined['filters']['q'])->toBe($sample->user->name)
+        ->and($combined['filters']['greenhouse_id'])->toBe($sample->greenhouse_id)
+        ->and($combined['filters']['jenis_aktivitas_id'])->toBe($sample->jenis_aktivitas_id)
+        ->and($combined['filters']['tanggal_dari'])->toBe('2026-12-10')
+        ->and($combined['filters']['tanggal_sampai'])->toBe('2026-12-20')
+        ->and($combined['search_periode_label'])->toBe('10/12/2026 - 20/12/2026')
+        ->and($combined['count'])->toBeGreaterThanOrEqual(1)
+        ->and($combined['count'])->toBe(count($expectedCombinedIds))
+        ->and(collect($combined['ids'])->sort()->values()->all())->toBe($expectedCombinedIds)
+        ->and($combined['search_detail_ids'])->toBe($combined['ids']);
+});
+
+it('menangani hasil pencarian kosong pada index, search, dan pdf', function () {
+    $guru = mr07Guru();
+
+    $result = mr07InspectMonitoringEndpoints($this, $guru, ['q' => 'tidak-ada-yang-cocok-999']);
+
+    expect($result['index']['count'])->toBe(0)
+        ->and($result['index']['ids'])->toBe([])
+        ->and($result['index_detail_ids'])->toBe([])
+        ->and($result['search']['detail_ids'])->toBe([])
+        ->and($result['search']['html'])->toContain('Belum ada aktivitas siswa.')
+        ->and($result['pdf']['aktivitas']['count'])->toBe(0)
+        ->and($result['pdf']['html'])
+            ->toContain('0 records')
+            ->toContain('Tidak ada data aktivitas yang ditemukan.');
+});
+
+it('membatasi hasil ke aktivitas siswa, menolak akses siswa, dan menjaga urutan tanggal', function () {
+    $guru = mr07Guru();
+    $siswa = User::where('email', 'ahmad@agritrack.com')->firstOrFail();
+    $siswa->forceFill(['must_change_password' => false])->save();
+
+    $greenhouse = Greenhouse::firstOrFail();
+    $jenis = JenisAktivitas::where('butuh_tanaman', false)->firstOrFail();
+
+    $aktivitasGuru = AktivitasPraktik::create([
+        'user_id' => $guru->id,
+        'greenhouse_id' => $greenhouse->id,
+        'jenis_aktivitas_id' => $jenis->id,
+        'tanaman_id' => null,
+        'tanggal' => '2026-12-15',
+        'deskripsi' => '[AT26-GURU] aktivitas milik guru',
+    ]);
+
+    $result = mr07InspectMonitoringEndpoints($this, $guru, []);
+
+    $sortedDates = $result['index']['dates'];
+    rsort($sortedDates);
+
+    expect($result['index']['count'])->toBe(60)
+        ->and($result['index']['ids'])->not->toContain($aktivitasGuru->id)
+        ->and($result['search']['detail_ids'])->not->toContain($aktivitasGuru->id)
+        ->and($result['pdf']['aktivitas']['count'])->toBe(60)
+        ->and($result['pdf']['aktivitas']['ids'])->not->toContain($aktivitasGuru->id)
+        ->and($result['index']['dates'])->toBe($sortedDates)
+        ->and($result['filters']['periode_label'])->toBe('Semua periode');
+
+    // Siswa tidak boleh mengakses halaman monitoring milik guru/admin.
+    $this->actingAs($siswa)
+        ->get(route('monitoring.aktivitas-siswa.index'))
+        ->assertRedirect(route('aktivitas.index'));
+
+    $this->actingAs($siswa)
+        ->getJson(route('monitoring.aktivitas-siswa.search'))
+        ->assertForbidden();
 });
