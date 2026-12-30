@@ -197,16 +197,17 @@ class AktivitasPraktikController extends Controller
             )
         );
 
+        // Akses diperiksa sebelum foto diproses, supaya foto pemilik tidak ikut terhapus.
+        if (Auth::user()->role === 'siswa' && $aktivitas->user_id !== Auth::id()) {
+            abort(403, 'Anda tidak memiliki akses untuk mengupdate aktivitas ini.');
+        }
+
         if ($request->hasFile('foto')) {
             if ($aktivitas->foto && Storage::disk('public')->exists($aktivitas->foto)) {
                 Storage::disk('public')->delete($aktivitas->foto);
             }
             $path = $request->file('foto')->store('aktivitas_foto', 'public');
             $data['foto'] = $path;
-        }
-
-        if (Auth::user()->role === 'siswa' && $aktivitas->user_id !== Auth::id()) {
-            abort(403, 'Anda tidak memiliki akses untuk mengupdate aktivitas ini.');
         }
 
         $aktivitas->update($data);
