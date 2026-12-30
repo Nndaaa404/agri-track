@@ -10,6 +10,7 @@ use App\Models\Tanaman;
 use App\Rules\HarvestWeight;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use App\Services\HarvestConversionService;
 
 class AktivitasPraktikController extends Controller
@@ -90,21 +91,14 @@ class AktivitasPraktikController extends Controller
 
     public function store(Request $request)
     {
-        $jenis = JenisAktivitas::find($request->jenis_aktivitas_id);
+        $jenis = JenisAktivitas::find($request->integer('jenis_aktivitas_id'));
 
         $rules = [
-            'greenhouse_id' => 'required|integer',
-            'jenis_aktivitas_id' => 'required|integer',
+            ...$this->relationRules($request, $jenis),
             'tanggal' => 'required|date',
             'deskripsi' => 'nullable|string',
             'foto' => 'nullable|image|max:5120',
         ];
-
-        if ($jenis && $jenis->butuh_tanaman) {
-            $rules['tanaman_id'] = 'required|integer';
-        } else {
-            $rules['tanaman_id'] = 'nullable|integer';
-        }
 
         if ($jenis && $jenis->is_panen) {
             $rules['jumlah_panen'] = ['bail', 'required', 'numeric', new HarvestWeight($request->input('satuan'))];
@@ -114,7 +108,14 @@ class AktivitasPraktikController extends Controller
             $rules['satuan'] = 'nullable|in:kg,ons,g';
         }
 
-        $data = $request->validate($rules);
+        $data = $request->validate($rules, [
+            'tanaman_id.exists' => 'Tanaman tidak terdaftar di greenhouse yang dipilih.',
+        ]);
+
+        // Tanaman yang ikut terkirim tidak disimpan jika jenis aktivitas tidak membutuhkannya.
+        if (! $jenis->butuh_tanaman) {
+            $data['tanaman_id'] = null;
+        }
 
         $data = array_merge(
             $data,
@@ -161,21 +162,14 @@ class AktivitasPraktikController extends Controller
 
     public function update(Request $request, AktivitasPraktik $aktivitas)
     {
-        $jenis = JenisAktivitas::find($request->jenis_aktivitas_id);
+        $jenis = JenisAktivitas::find($request->integer('jenis_aktivitas_id'));
 
         $rules = [
-            'greenhouse_id' => 'required|integer',
-            'jenis_aktivitas_id' => 'required|integer',
+            ...$this->relationRules($request, $jenis),
             'tanggal' => 'required|date',
             'deskripsi' => 'nullable|string',
             'foto' => 'nullable|image|max:5120',
         ];
-
-        if ($jenis && $jenis->butuh_tanaman) {
-            $rules['tanaman_id'] = 'required|integer';
-        } else {
-            $rules['tanaman_id'] = 'nullable|integer';
-        }
 
         if ($jenis && $jenis->is_panen) {
             $rules['jumlah_panen'] = ['bail', 'required', 'numeric', new HarvestWeight($request->input('satuan'))];
@@ -185,7 +179,14 @@ class AktivitasPraktikController extends Controller
             $rules['satuan'] = 'nullable|in:kg,ons,g';
         }
 
-        $data = $request->validate($rules);
+        $data = $request->validate($rules, [
+            'tanaman_id.exists' => 'Tanaman tidak terdaftar di greenhouse yang dipilih.',
+        ]);
+
+        // Form tidak mengirim tanaman untuk jenis ini, jadi tanaman lama dikosongkan di sini.
+        if (! $jenis->butuh_tanaman) {
+            $data['tanaman_id'] = null;
+        }
 
         $data = array_merge(
             $data,
@@ -221,5 +222,22 @@ class AktivitasPraktikController extends Controller
 
         $aktivitas->delete();
         return redirect()->route('aktivitas.index')->with('success', 'Aktivitas berhasil dihapus.');
+    }
+
+    /**
+     * Greenhouse dan jenis aktivitas harus tersedia, dan tanaman harus terdaftar
+     * di greenhouse yang dipilih. Dipakai bersama oleh store() dan update().
+     */
+    private function relationRules(Request $request, ?JenisAktivitas $jenis): array
+    {
+        return [
+            'greenhouse_id' => 'required|integer|exists:greenhouses,id',
+            'jenis_aktivitas_id' => 'required|integer|exists:jenis_aktivitas,id',
+            'tanaman_id' => [
+                $jenis && $jenis->butuh_tanaman ? 'required' : 'nullable',
+                'integer',
+                Rule::exists('tanaman', 'id')->where('greenhouse_id', $request->integer('greenhouse_id')),
+            ],
+        ];
     }
 }
