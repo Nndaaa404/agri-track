@@ -7,9 +7,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 // [MR-07] Extract Class: tanggung jawab penyusunan query monitoring dipisahkan dari controller.
-// Input $filters dianggap sudah dinormalisasi oleh MonitoringAktivitasSiswaController (MR-02).
+// Sebelum: buildQuery() dan applySearchTerm() adalah private method di MonitoringAktivitasSiswaController.
+// Sesudah: keduanya dipindahkan ke class ini dan menerima $filters yang sudah dinormalisasi (MR-02).
 class MonitoringAktivitasQuery
 {
+    // [MR-07] Sebelum: method buildQuery() berada di controller.
+    // Sesudah: build() menyusun query yang sama (pembatasan siswa, filter, urutan tanggal menurun).
     public function build(array $filters): Builder
     {
         return AktivitasPraktik::query()
@@ -23,11 +26,15 @@ class MonitoringAktivitasQuery
             ->orderByDesc('tanggal');
     }
 
+    // [MR-07] Sebelum: controller memanggil buildQuery($filters)->get().
+    // Sesudah: controller cukup memanggil get($filters) untuk index(), search(), dan pdf().
     public function get(array $filters): Collection
     {
         return $this->build($filters)->get();
     }
 
+    // [MR-07] Sebelum: helper applySearchTerm() berada di controller.
+    // Sesudah: logika pencarian dipindahkan tanpa mengubah kolom/relasi yang dicari.
     private function applySearchTerm(Builder $query, string $term): void
     {
         $query->where(function (Builder $q) use ($term) {

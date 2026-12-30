@@ -22,6 +22,7 @@ beforeEach(function () {
     $this->seed(AktivitasPraktikSeeder::class);
 });
 
+// [MR-07] Menyiapkan guru aktif (tanpa paksa ganti password) sebagai aktor halaman monitoring.
 function mr07Guru(): User
 {
     $guru = User::where('email', 'guru@agritrack.com')->firstOrFail();
@@ -30,6 +31,7 @@ function mr07Guru(): User
     return $guru;
 }
 
+// [MR-07] Menangkap view & data PDF lewat mock DomPDF agar isi aktivitas dapat diverifikasi.
 function mr07CapturePdfView(callable $callback): array
 {
     $captured = [];
@@ -59,6 +61,7 @@ function mr07CapturePdfView(callable $callback): array
     return $captured;
 }
 
+// [MR-07] Mengambil ID aktivitas dari tautan Detail di HTML (index maupun field html pada JSON search).
 function mr07MonitoringDetailIds(string $html): array
 {
     preg_match_all('#/monitoring/aktivitas-siswa/(\d+)#', $html, $matches);
@@ -66,6 +69,7 @@ function mr07MonitoringDetailIds(string $html): array
     return array_map('intval', $matches[1]);
 }
 
+// [MR-07] Merangkum ID, jumlah baris, total gram, dan urutan tanggal untuk perbandingan before/after.
 function mr07SummarizeActivities($aktivitas): array
 {
     return [
@@ -76,6 +80,7 @@ function mr07SummarizeActivities($aktivitas): array
     ];
 }
 
+// [MR-07] Memeriksa konsistensi index, search, dan pdf dengan filter yang sama.
 function mr07InspectMonitoringEndpoints($test, User $user, array $params): array
 {
     $indexResponse = $test->actingAs($user)->get(route('monitoring.aktivitas-siswa.index', $params));
@@ -113,6 +118,7 @@ function mr07InspectMonitoringEndpoints($test, User $user, array $params): array
     ];
 }
 
+// [MR-07] Memeriksa konsistensi index dan search untuk skenario filter.
 function mr07InspectIndexSearch($test, User $user, array $params): array
 {
     $indexResponse = $test->actingAs($user)->get(route('monitoring.aktivitas-siswa.index', $params));
@@ -136,6 +142,7 @@ function mr07InspectIndexSearch($test, User $user, array $params): array
     ];
 }
 
+// [MR-07] Skenario 1: rentang 10-20 Des 2026 harus menghasilkan 21 baris, 4,45 kg, dan ID sama di tiga endpoint.
 it('AT26 periode 10-20 Desember 2026 menghasilkan 21 baris dan 4,45 kg konsisten di index, search, dan pdf', function () {
     $guru = mr07Guru();
 
@@ -178,6 +185,7 @@ it('AT26 periode 10-20 Desember 2026 menghasilkan 21 baris dan 4,45 kg konsisten
             ->toContain('Sampai: 2026-12-20');
 });
 
+// [MR-07] Skenario 2: rentang terbalik 20-10 Des 2026 harus dinormalisasi dan identik dengan 10-20 Des 2026.
 it('AT26 periode terbalik 20-10 Desember 2026 menghasilkan data yang identik dengan periode 10-20 Desember', function () {
     $guru = mr07Guru();
 
@@ -208,6 +216,7 @@ it('AT26 periode terbalik 20-10 Desember 2026 menghasilkan data yang identik den
         ->and($reversed['pdf']['aktivitas']['ids'])->toBe($ordered['index']['ids']);
 });
 
+// [MR-07] Skenario 3: pencarian nama, greenhouse, jenis aktivitas, dan kombinasi filter dibandingkan ID-nya.
 it('memfilter pencarian nama, greenhouse, jenis aktivitas, dan kombinasi filter pada AT26', function () {
     $guru = mr07Guru();
     $ahmad = User::where('email', 'ahmad@agritrack.com')->firstOrFail();
@@ -296,6 +305,7 @@ it('memfilter pencarian nama, greenhouse, jenis aktivitas, dan kombinasi filter 
         ->and($combined['search_detail_ids'])->toBe($combined['ids']);
 });
 
+// [MR-07] Skenario 4: pencarian tanpa hasil harus tetap aman di index, search, dan pdf.
 it('menangani hasil pencarian kosong pada index, search, dan pdf', function () {
     $guru = mr07Guru();
 
@@ -312,6 +322,7 @@ it('menangani hasil pencarian kosong pada index, search, dan pdf', function () {
             ->toContain('Tidak ada data aktivitas yang ditemukan.');
 });
 
+// [MR-07] Skenario 5: hanya aktivitas siswa yang tampil, siswa ditolak dari monitoring, urutan tanggal menurun.
 it('membatasi hasil ke aktivitas siswa, menolak akses siswa, dan menjaga urutan tanggal', function () {
     $guru = mr07Guru();
     $siswa = User::where('email', 'ahmad@agritrack.com')->firstOrFail();

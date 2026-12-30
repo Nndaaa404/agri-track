@@ -12,7 +12,9 @@ use Illuminate\Support\Carbon;
 
 class MonitoringAktivitasSiswaController extends Controller
 {
-    // [MR-07] Query monitoring dipisahkan ke MonitoringAktivitasQuery (Extract Class).
+    // [MR-07] Extract Class: tanggung jawab query dipisahkan dari controller.
+    // Sebelum: controller memiliki private buildQuery() dan applySearchTerm() sendiri.
+    // Sesudah: controller menyuntikkan MonitoringAktivitasQuery lewat constructor.
     public function __construct(private MonitoringAktivitasQuery $monitoringQuery)
     {
     }
@@ -101,6 +103,8 @@ class MonitoringAktivitasSiswaController extends Controller
         // [MR-02] Normalisasi filter satu kali, lalu kirim $filters ke view agar label periode
         // dan tautan awal tombol Export PDF memakai rentang tanggal yang sudah dinormalisasi.
         $filters = $this->normalizeFilters($request);
+        // [MR-07] Sebelum: $aktivitas = $this->buildQuery($filters)->get();
+        // Sesudah: query memakai MonitoringAktivitasQuery yang sama dengan search() dan pdf().
         $aktivitas = $this->monitoringQuery->get($filters);
 
         $greenhouses = Greenhouse::orderBy('nama_greenhouse')->get();
@@ -114,6 +118,8 @@ class MonitoringAktivitasSiswaController extends Controller
         // [MR-02] Selain HTML baris tabel, kembalikan periode_label dan tanggal hasil normalisasi
         // supaya JS bisa memperbarui teks periode aktif & link Export PDF secara sinkron.
         $filters = $this->normalizeFilters($request);
+        // [MR-07] Sebelum: $aktivitas = $this->buildQuery($filters)->get();
+        // Sesudah: pencarian memakai query terpusat tanpa mengubah struktur JSON (html & periode_label).
         $aktivitas = $this->monitoringQuery->get($filters);
 
         return response()->json([
@@ -141,6 +147,8 @@ class MonitoringAktivitasSiswaController extends Controller
         // Sebelum: $filters dibangun ulang dari $request->query(...) mentah sehingga tanggal terbalik tidak ikut tertukar di PDF.
         // Sesudah: $filters yang dikirim ke template PDF sama persis dengan $filters yang dipakai MonitoringAktivitasQuery.
         $filters = $this->normalizeFilters($request);
+        // [MR-07] Sebelum: aktivitas PDF diambil dari buildQuery() milik controller.
+        // Sesudah: aktivitas PDF memakai MonitoringAktivitasQuery yang sama dengan index() dan search().
         $aktivitas = $this->monitoringQuery->get($filters);
 
         $generatedAt = now();
